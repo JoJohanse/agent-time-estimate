@@ -6,7 +6,9 @@ allowed-tools: Bash
 
 # agent-time-estimate
 
-以 **agent 墙钟时间**（不是人日）为单位的排期与 token/成本估算器。纯标准库 Python，单次估算 0.25–0.8 秒，无需安装。
+以 **agent 墙钟时间**（不是人日）为单位的排期与 token/成本估算器。纯标准库 Python，无需安装。
+
+单次调用耗时：核心计算约 **0.25–0.3 秒**；经 `run.sh` 约 **1 秒**（Windows/Git Bash 上多一层 MSYS 进程创建开销，不是逻辑耗时）。按 1 秒做超时预算就不会误判。
 
 ## 何时用
 
@@ -26,10 +28,18 @@ allowed-tools: Bash
 ```bash
 bash "${CLAUDE_SKILL_DIR}/run.sh" estimate --task implement:6 --task test-run:3
 bash "${CLAUDE_SKILL_DIR}/run.sh" estimate --plan plan.json --format json
-bash "${CLAUDE_SKILL_DIR}/run.sh" estimate --task debug:20 --max-workers 4 --gate-mode async --gate-count 2
 bash "${CLAUDE_SKILL_DIR}/run.sh" params        # 打印生效参数与参数层
 bash "${CLAUDE_SKILL_DIR}/run.sh" --doctor      # 打印解析出的 pack / 解释器（排查用）
 ```
+
+**如果 `${CLAUDE_SKILL_DIR}` 没有被展开**（老版本或非 skill 上下文里它是空串，命令会退化成
+`bash "/run.sh"` 直接失败），改用项目内相对路径，下面这行在任何情况下都成立：
+
+```bash
+bash .claude/skills/agent-time-estimate/run.sh estimate --task implement:6 --task test-run:3
+```
+
+先试变量版；报 `No such file or directory: /run.sh` 就是没展开，直接换相对路径版，不要去找环境问题。
 
 路径一律用 `${CLAUDE_SKILL_DIR}`，**不要** `cd` 进 skill 目录再调（会打断调用者的相对路径）。
 

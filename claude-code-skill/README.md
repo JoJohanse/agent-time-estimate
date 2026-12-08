@@ -6,10 +6,10 @@
 ```
 claude-code-skill/
 ├── SKILL.md      Claude Code skill 入口。frontmatter 只有 name / description / allowed-tools，
-│                 description 前 100 字是触发词（耗时 / token / 成本 / 排期）。正文 60 行，
+│                 description 前 100 字是触发词（耗时 / token / 成本 / 排期）。正文 75 行，
 │                 因为 skill 一旦被触发，正文会常驻后续所有轮次。
 ├── run.sh        可移植启动器。不 cd、不写死解释器、区分「参数错误」与「环境故障」。
-├── verify.sh     本目录的验收脚本：14 项断言，PASS/FAIL 逐条打印，失败退出 1。
+├── verify.sh     本目录的验收脚本：19 项断言，PASS/FAIL 逐条打印，失败退出 1。
 └── README.md     本文件。
 ```
 
@@ -50,6 +50,20 @@ export AGENT_ESTIMATE_HOME=/path/to/agent-time-estimate
 1. `$AGENT_ESTIMATE_HOME`（含 `scripts/agent_estimate/` 的那一层，或它下面的 `skills/agent-time-estimate`）
 2. 从**本脚本所在目录**上溯：命中 `<root>/skills/agent-time-estimate/scripts/agent_estimate/__main__.py`
 3. 从**调用者 cwd** 上溯：同上
+
+### `${CLAUDE_SKILL_DIR}` 没展开怎么办
+
+`SKILL.md` 的示例用的是 `bash "${CLAUDE_SKILL_DIR}/run.sh" ...`。如果装的 Claude Code 版本不展开这个
+变量（老版本 / 非 skill 上下文），它会变成空串，命令退化成 `bash "/run.sh"` 直接失败——**这是调用侧的
+问题，`run.sh` 内部的兜底救不了**。
+
+判据：报 `No such file or directory: /run.sh` 就是没展开。此时改用项目内相对路径，无条件成立：
+
+```bash
+bash .claude/skills/agent-time-estimate/run.sh estimate --task implement:6 --task test-run:3
+```
+
+（个人安装则用 `~/.claude/skills/agent-time-estimate/run.sh`，配合 `AGENT_ESTIMATE_HOME`。）
 
 ## 为什么引用而不是复制
 
@@ -93,9 +107,13 @@ Windows 常见安装位置（`/c/ProgramData/miniconda3/python.exe`、anaconda�
 bash claude-code-skill/verify.sh
 ```
 
-覆盖：text / json 各一次、`--plan` 相对与绝对路径、plan 与 L2 参数各一条 `c0:"8k"` → rc=3、
-`--bogus` → rc=2 且归因正确、rc=49 存根与 WindowsApps-含空格两条守卫、`SKILL.md` 前 3 字节与
-description 预算、两项防漂移、原有 `pytest tests/ -q` 88 passed。临时夹具写在 `<项目根>/tmp/`，退出时删除。
+覆盖（19 项）：text / json 各一次、`--plan` 相对与绝对路径、**子目录 cwd** 下的相对路径、
+plan 与 L2 参数各一条 `c0:"8k"` → rc=3、`--bogus` → rc=2 且归因正确、rc=49 存根与
+WindowsApps-含空格两条守卫、**合法含空格路径不被误杀**（解释器路径与 plan 路径各一）、
+**业务码 5 / 7 透传**、`SKILL.md` 前 3 字节与 description 预算、两项防漂移、
+原有 `pytest tests/ -q` 88 passed。临时夹具写在 `<项目根>/tmp/`，退出时删除。
+
+业务码 5/7 用 `AGENT_ESTIMATE_TARGET=<假目标>` 注入（该环境变量只为验收存在，产品路径不用它）。
 
 ## 已知未验证 / 边界
 
@@ -103,5 +121,7 @@ description 预算、两项防漂移、原有 `pytest tests/ -q` 88 passed。临
   `${CLAUDE_SKILL_DIR}` 在该版本里是否展开成期望值、frontmatter 是否被正确解析（YAML 写错会静默退化）。
 - Windows 上 Claude Code 的 Bash 工具依赖 Git Bash；没有 Git Bash 的机器上 `shell: bash` 会整体失败。
   本目录的 `run.sh` 是 bash 脚本，未提供 `.cmd` 版本（避免第二份启动器逻辑漂移）。
-- 单次估算 0.25–0.8 s，远低于 Bash 工具 2 分钟默认超时；不要通过这个 skill 跑 `tests/`（11 s）。
+- 耗时口径：核心计算 **约 0.25–0.3 s**（直接调 `__main__.py`），经 `run.sh` **约 1 s**（实测 1034–1041 ms，
+  Windows/Git Bash 的 MSYS 进程创建开销；纯守卫 `--doctor` 本身约 0.6 s）。两者都远低于 Bash 工具 2 分钟默认超时，
+  但**不要按 0.3 s 做超时预算**。也不要通过这个 skill 跑 `tests/`（11 s）。
 - 参数全部是工程先验，输出固定 `confidence: LOW`——数字只能当量级，`P95` 不是承诺。

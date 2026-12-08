@@ -32,6 +32,7 @@
 # 环境变量：
 #   AGENT_ESTIMATE_HOME        直接指定包目录（含 scripts/agent_estimate/ 的那一层）
 #   AGENT_ESTIMATE_PYTHON      额外/最高优先的解释器候选
+#   AGENT_ESTIMATE_TARGET      覆盖目标脚本（验收脚本注入假目标用，验证退出码透传）
 #   AGENT_ESTIMATE_TEST_CANDIDATES  测试钩子：冒号分隔，替换整个候选列表
 #   CLAUDE_SKILL_DIR           兜底的本目录来源（BASH_SOURCE 不可用时）
 
@@ -110,6 +111,8 @@ if [ -z "$SKILL_PKG" ] && [ "${PWD:-}" != "$SELF_DIR" ]; then walk_up_for_pkg "$
 
 case "$MODE" in
   selftest) TARGET="$SKILL_PKG/scripts/selftest.py" ;;
+  # AGENT_ESTIMATE_TARGET 只给验收脚本注入「假目标」用（验证业务码透传），产品路径不用它。
+  run)      TARGET="${AGENT_ESTIMATE_TARGET:-$SKILL_PKG/scripts/agent_estimate/__main__.py}" ;;
   *)        TARGET="$SKILL_PKG/scripts/agent_estimate/__main__.py" ;;
 esac
 PROBE_SCRIPT="$SKILL_PKG/scripts/_probe.py"

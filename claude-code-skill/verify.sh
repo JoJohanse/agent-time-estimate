@@ -147,6 +147,45 @@ case "$dcheck" in
   *) no "防漂移：$dcheck" ;;
 esac
 
+# 9b. 业务码透传：假目标退出 5 / 7（AGENT_ESTIMATE_TARGET 只给验收用）
+printf 'import sys\nprint("AGENT_ESTIMATE_OK")\nsys.exit(5)\n' >"$WORK/t5.py"
+AGENT_ESTIMATE_TARGET="$WORK/t5.py" bash "$RUN" estimate --task plan:1 >/dev/null 2>&1; rc=$?
+[ "$rc" -eq 5 ] && ok "业务码透传：假目标 rc=5 → 5" || no "业务码透传：rc=5 被改成 $rc"
+printf 'import sys\nprint("AGENT_ESTIMATE_OK")\nsys.exit(7)\n' >"$WORK/t7.py"
+AGENT_ESTIMATE_TARGET="$WORK/t7.py" bash "$RUN" estimate --task plan:1 >/dev/null 2>&1; rc=$?
+[ "$rc" -eq 7 ] && ok "业务码透传：假目标 rc=7 → 7" || no "业务码透传：rc=7 被改成 $rc"
+
+# 9c. 从子目录 cwd 调，相对路径仍有效（证明没有 cd 打断调用者）
+out="$(cd "$ROOT/examples" && bash "$RUN" estimate --plan plan.json 2>/dev/null)"; rc=$?
+case "$rc:$out" in
+  0:*AGENT_ESTIMATE_OK*) ok "子目录 cwd：examples/ 下用相对 --plan → rc=0" ;;
+  *) no "子目录 cwd：rc=$rc" ;;
+esac
+
+# 9d. 合法路径含空格不得被误杀（解释器路径 / plan 文件路径各一）
+mkdir -p "$WORK/py dir"
+{
+  printf '#!/bin/sh\n'
+  printf 'case "$1" in\n'
+  printf '  *_probe.py) echo "AE_PROBE_OK C:\\\\Program Files\\\\RealPython\\\\python.exe 3.13.12"; exit 0 ;;\n'
+  printf 'esac\n'
+  printf 'exec "%s" "$@"\n' "$PY"
+} >"$WORK/py dir/python shim"
+chmod +x "$WORK/py dir/python shim"
+out="$(AGENT_ESTIMATE_TEST_CANDIDATES="$WORK/py dir/python shim" bash "$RUN" estimate --task plan:1 2>/dev/null)"; rc=$?
+case "$rc:$out" in
+  0:*AGENT_ESTIMATE_OK*) ok "含空格路径：合法的 'Program Files' 解释器路径未被误杀 → rc=0" ;;
+  *) no "含空格路径：合法解释器被误杀 rc=$rc" ;;
+esac
+
+mkdir -p "$WORK/plan dir"
+cp "$ROOT/examples/plan.json" "$WORK/plan dir/my plan.json"
+out="$(bash "$RUN" estimate --plan "$WORK/plan dir/my plan.json" 2>/dev/null)"; rc=$?
+case "$rc:$out" in
+  0:*AGENT_ESTIMATE_OK*) ok "含空格路径：plan 文件路径带空格 → rc=0" ;;
+  *) no "含空格路径：plan 路径带空格 rc=$rc" ;;
+esac
+
 # 10. 原有测试仍全绿（11 秒）
 pyt="$(cd "$PKG" && "$PY" -m pytest tests/ -q 2>&1 | tail -2)"
 case "$pyt" in
