@@ -1,0 +1,359 @@
+{
+  "schema_version": "2.0",
+  "published_from": "tests/fixtures/defaults.json",
+  "units": {
+    "policy": "JSON 加载边界全部使用 SI：token 为单个 token（整数），时间为秒（浮点），价格为 USD per 1e6 tokens；k tokens 只允许出现在人读渲染层。",
+    "token": "token",
+    "time": "s",
+    "price": "USD/1e6 token"
+  },
+  "provenance_levels": {
+    "public_document": "公开文档或调研中可核对的数值；不是本机实测。",
+    "reverse_engineered_prior": "由本方案早期示例反推得到的先验，不是实测。",
+    "engineering_prior": "工程经验先验；必须在数据采集阶段用 trace 替换。",
+    "conservative_prior": "为防止静默低估而采用的保守先验；不是实测。"
+  },
+  "work_types": {
+    "explore": {
+      "unit": "files",
+      "s_nom": 0.5,
+      "c0": 8000,
+      "d": 2000,
+      "o": 700,
+      "tl": 2.0,
+      "th": 1.6,
+      "pf": 0.05,
+      "k": 1,
+      "r": 0.7,
+      "tc_w": 1.0,
+      "size_prior": {
+        "o": 1,
+        "m": 3,
+        "p": 8
+      },
+      "provenance": {
+        "s_nom": "engineering_prior：0.5 步/文件作为连续工作率，执行时与 size 相乘后向上取整为整数调用；探索范围本身用 size_prior 表达。",
+        "c0": "engineering_prior：读代码前 8k 仓库/规格上下文。",
+        "d": "engineering_prior：每步净增 2k。",
+        "o": "engineering_prior：每次调用 700 输出 token。",
+        "tl": "engineering_prior：文件读取工具中位数 2 s。",
+        "th": "engineering_prior：均值/中位数 1.6。",
+        "pf": "engineering_prior：失败率 0.05。",
+        "k": "engineering_prior：失败重放 1 步，因此 beta_exec=0.05。",
+        "r": "engineering_prior：70% 探索成果可保留，仅用于净进度报告。",
+        "tc_w": "engineering_prior：每推理步 1 次工具调用，冷启动结构信号先验。",
+        "size_prior": "engineering_prior：未知探索范围用 1/3/8 文件三点先验，不要求 agent 猜时间。"
+      }
+    },
+    "plan": {
+      "unit": "sections",
+      "s_nom": 1.0,
+      "c0": 10000,
+      "d": 3000,
+      "o": 1500,
+      "tl": 1.0,
+      "th": 1.2,
+      "pf": 0.08,
+      "k": 1,
+      "r": 0.65,
+      "tc_w": 0.7,
+      "size_prior": {
+        "o": 1,
+        "m": 3,
+        "p": 6
+      },
+      "provenance": {
+        "s_nom": "engineering_prior：每节 1 次干净推理。",
+        "c0": "engineering_prior：10k 规格上下文。",
+        "d": "engineering_prior：每步 3k。",
+        "o": "engineering_prior：1500 输出 token。",
+        "tl": "engineering_prior：检索/读取工具 1 s。",
+        "th": "engineering_prior：1.2。",
+        "pf": "engineering_prior：0.08。",
+        "k": "engineering_prior：1，beta_exec=0.08。",
+        "r": "engineering_prior：65% 失败尝试的设计成果可保留。",
+        "tc_w": "engineering_prior：0.7 次工具/推理，允许少于一次。",
+        "size_prior": "engineering_prior：1/3/6 节。"
+      }
+    },
+    "implement": {
+      "unit": "files",
+      "s_nom": 2.0,
+      "c0": 14000,
+      "d": 3500,
+      "o": 1100,
+      "tl": 5.0,
+      "th": 1.8,
+      "pf": 0.15,
+      "k": 2,
+      "r": 0.5,
+      "tc_w": 1.2,
+      "size_prior": {
+        "o": 1,
+        "m": 4,
+        "p": 10
+      },
+      "provenance": {
+        "s_nom": "engineering_prior：读→改→验压缩为每文件 2 次干净推理。",
+        "c0": "engineering_prior：14k。",
+        "d": "engineering_prior：3.5k/步。",
+        "o": "engineering_prior：1100 token。",
+        "tl": "engineering_prior：编辑/构建工具 5 s。",
+        "th": "engineering_prior：1.8。",
+        "pf": "engineering_prior：0.15。",
+        "k": "engineering_prior：2，beta_exec=0.30。",
+        "r": "engineering_prior：50% 失败修改可保留。",
+        "tc_w": "engineering_prior：每步 1.2 次工具。",
+        "size_prior": "engineering_prior：1/4/10 文件。"
+      }
+    },
+    "test-write": {
+      "unit": "cases",
+      "s_nom": 0.8,
+      "c0": 12000,
+      "d": 3000,
+      "o": 900,
+      "tl": 5.0,
+      "th": 1.8,
+      "pf": 0.1,
+      "k": 1,
+      "r": 0.55,
+      "tc_w": 0.9,
+      "size_prior": {
+        "o": 2,
+        "m": 6,
+        "p": 15
+      },
+      "provenance": {
+        "s_nom": "engineering_prior：同构用例 0.8 步/例。",
+        "c0": "engineering_prior：12k。",
+        "d": "engineering_prior：3k。",
+        "o": "engineering_prior：900 token。",
+        "tl": "engineering_prior：测试工具 5 s。",
+        "th": "engineering_prior：1.8。",
+        "pf": "engineering_prior：0.10。",
+        "k": "engineering_prior：1，beta_exec=0.10。",
+        "r": "engineering_prior：55% 测试草稿可保留。",
+        "tc_w": "engineering_prior：0.9 次工具/推理。",
+        "size_prior": "engineering_prior：2/6/15 例。"
+      }
+    },
+    "test-run": {
+      "unit": "suites",
+      "s_nom": 1.0,
+      "c0": 12000,
+      "d": 2000,
+      "o": 300,
+      "tl": 90.0,
+      "th": 2.2,
+      "pf": 0.3,
+      "k": 1,
+      "r": 0.2,
+      "tc_w": 2.0,
+      "size_prior": {
+        "o": 1,
+        "m": 3,
+        "p": 8
+      },
+      "provenance": {
+        "s_nom": "engineering_prior：每套 1 次结果推理。",
+        "c0": "engineering_prior：12k。",
+        "d": "engineering_prior：2k。",
+        "o": "engineering_prior：300 token。",
+        "tl": "engineering_prior：中型 CI 套件中位数 90 s。",
+        "th": "engineering_prior：CI 冷启动重尾 2.2。",
+        "pf": "engineering_prior：0.30。",
+        "k": "engineering_prior：1，beta_exec=0.30。",
+        "r": "engineering_prior：仅 20% 失败运行保留价值。",
+        "tc_w": "engineering_prior：每推理步 2 次测试/日志工具。",
+        "size_prior": "engineering_prior：1/3/8 套。"
+      }
+    },
+    "debug": {
+      "unit": "defects",
+      "s_nom": 5.0,
+      "c0": 18000,
+      "d": 5000,
+      "o": 1300,
+      "tl": 20.0,
+      "th": 2.5,
+      "pf": 0.25,
+      "k": 2,
+      "r": 0.6,
+      "tc_w": 1.5,
+      "size_prior": {
+        "o": 1,
+        "m": 3,
+        "p": 12
+      },
+      "provenance": {
+        "s_nom": "engineering_prior：复现→定位→改→验→清理共 5 次干净推理。",
+        "c0": "engineering_prior：18k。",
+        "d": "engineering_prior：5k/步。",
+        "o": "engineering_prior：1300 token。",
+        "tl": "engineering_prior：调试/测试工具 20 s。",
+        "th": "engineering_prior：重尾 2.5。",
+        "pf": "engineering_prior：0.25，专为 beta_exec<0.8 安全区下调；旧 0.40 不可用。",
+        "k": "engineering_prior：失败重放 2 步，beta_exec=0.50。",
+        "r": "engineering_prior：60% 调试认知可保留，不参与成本折扣。",
+        "tc_w": "engineering_prior：1.5 次工具/推理。",
+        "size_prior": "engineering_prior：1/3/12 个独立缺陷。"
+      }
+    },
+    "review": {
+      "unit": "PRs",
+      "s_nom": 2.0,
+      "c0": 15000,
+      "d": 3000,
+      "o": 800,
+      "tl": 3.0,
+      "th": 1.5,
+      "pf": 0.08,
+      "k": 1,
+      "r": 0.6,
+      "tc_w": 1.0,
+      "size_prior": {
+        "o": 1,
+        "m": 2,
+        "p": 5
+      },
+      "provenance": {
+        "s_nom": "engineering_prior：通读+逐行 2 步。",
+        "c0": "engineering_prior：15k。",
+        "d": "engineering_prior：3k。",
+        "o": "engineering_prior：800 token。",
+        "tl": "engineering_prior：3 s。",
+        "th": "engineering_prior：1.5。",
+        "pf": "engineering_prior：0.08。",
+        "k": "engineering_prior：1，beta_exec=0.08。",
+        "r": "engineering_prior：60% 评审发现可复用。",
+        "tc_w": "engineering_prior：1 次工具/推理。",
+        "size_prior": "engineering_prior：1/2/5 个 PR。"
+      }
+    },
+    "refactor": {
+      "unit": "modules",
+      "s_nom": 3.0,
+      "c0": 16000,
+      "d": 4000,
+      "o": 1200,
+      "tl": 8.0,
+      "th": 2.0,
+      "pf": 0.15,
+      "k": 2,
+      "r": 0.45,
+      "tc_w": 1.3,
+      "size_prior": {
+        "o": 1,
+        "m": 3,
+        "p": 8
+      },
+      "provenance": {
+        "s_nom": "engineering_prior：每模块 3 步。",
+        "c0": "engineering_prior：16k。",
+        "d": "engineering_prior：4k。",
+        "o": "engineering_prior：1200 token。",
+        "tl": "engineering_prior：8 s。",
+        "th": "engineering_prior：2.0。",
+        "pf": "engineering_prior：0.15。",
+        "k": "engineering_prior：2，beta_exec=0.30。",
+        "r": "engineering_prior：45% 修改可保留。",
+        "tc_w": "engineering_prior：1.3 次工具/推理。",
+        "size_prior": "engineering_prior：1/3/8 模块。"
+      }
+    },
+    "docs": {
+      "unit": "pages",
+      "s_nom": 1.0,
+      "c0": 10000,
+      "d": 2500,
+      "o": 1500,
+      "tl": 2.0,
+      "th": 1.2,
+      "pf": 0.05,
+      "k": 1,
+      "r": 0.7,
+      "tc_w": 0.6,
+      "size_prior": {
+        "o": 1,
+        "m": 2,
+        "p": 6
+      },
+      "provenance": {
+        "s_nom": "engineering_prior：每页 1 步。",
+        "c0": "engineering_prior：10k。",
+        "d": "engineering_prior：2.5k。",
+        "o": "engineering_prior：1500 token。",
+        "tl": "engineering_prior：2 s。",
+        "th": "engineering_prior：1.2。",
+        "pf": "engineering_prior：0.05。",
+        "k": "engineering_prior：1，beta_exec=0.05。",
+        "r": "engineering_prior：70% 草稿可保留。",
+        "tc_w": "engineering_prior：0.6 次工具/推理。",
+        "size_prior": "engineering_prior：1/2/6 页。"
+      }
+    },
+    "migration": {
+      "unit": "scripts",
+      "s_nom": 3.0,
+      "c0": 16000,
+      "d": 4000,
+      "o": 1000,
+      "tl": 30.0,
+      "th": 2.2,
+      "pf": 0.2,
+      "k": 2,
+      "r": 0.4,
+      "tc_w": 1.4,
+      "size_prior": {
+        "o": 1,
+        "m": 2,
+        "p": 5
+      },
+      "provenance": {
+        "s_nom": "engineering_prior：每脚本 3 步。",
+        "c0": "engineering_prior：16k。",
+        "d": "engineering_prior：4k。",
+        "o": "engineering_prior：1000 token。",
+        "tl": "engineering_prior：迁移工具 30 s。",
+        "th": "engineering_prior：2.2。",
+        "pf": "engineering_prior：0.20。",
+        "k": "engineering_prior：2，beta_exec=0.40。",
+        "r": "engineering_prior：40% 迁移成果可保留。",
+        "tc_w": "engineering_prior：1.4 次工具/推理。",
+        "size_prior": "engineering_prior：1/2/5 脚本。"
+      }
+    },
+    "deploy": {
+      "unit": "releases",
+      "s_nom": 1.5,
+      "c0": 12000,
+      "d": 2500,
+      "o": 400,
+      "tl": 60.0,
+      "th": 2.5,
+      "pf": 0.2,
+      "k": 1,
+      "r": 0.3,
+      "tc_w": 1.8,
+      "size_prior": {
+        "o": 1,
+        "m": 1,
+        "p": 3
+      },
+      "provenance": {
+        "s_nom": "engineering_prior：每次发布 1.5 步。",
+        "c0": "engineering_prior：12k。",
+        "d": "engineering_prior：2.5k。",
+        "o": "engineering_prior：400 token。",
+        "tl": "engineering_prior：发布系统中位数 60 s。",
+        "th": "engineering_prior：发布重尾 2.5。",
+        "pf": "engineering_prior：0.20。",
+        "k": "engineering_prior：1，beta_exec=0.20。",
+        "r": "engineering_prior：30% 失败发布成果可复用。",
+        "tc_w": "engineering_prior：1.8 次工具/推理。",
+        "size_prior": "engineering_prior：1/1/3 次发布。"
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": "2.0",
+  "calibration_mode": "calibrated",
+  "model": "sonnet-2026",
+  "n_obs": 0,
+  "note": "L2 标定产物模板：只覆盖被标定的标量；价格与 schema 不可覆盖；calibrated 模式要求每类都有 s_eff（已含重试，不再乘 1/(1-beta) 放大器）。下面的 s_eff 先填 s_nom 作占位，必须由 trace 替换。",
+  "work_types": {
+    "explore": {
+      "s_eff": 0.5
+    },
+    "plan": {
+      "s_eff": 1.0
+    },
+    "implement": {
+      "s_eff": 2.0
+    },
+    "test-write": {
+      "s_eff": 0.8
+    },
+    "test-run": {
+      "s_eff": 1.0
+    },
+    "debug": {
+      "s_eff": 5.0
+    },
+    "review": {
+      "s_eff": 2.0
+    },
+    "refactor": {
+      "s_eff": 3.0
+    },
+    "docs": {
+      "s_eff": 1.0
+    },
+    "migration": {
+      "s_eff": 3.0
+    },
+    "deploy": {
+      "s_eff": 1.5
+    }
+  },
+  "sampling": {
+    "sigma_sys_cold": 0.7,
+    "sigma_idio": 0.15
+  },
+  "anchors": {
+    "A_time": 1.0,
+    "A_tok": 1.0,
+    "A_rate": 1.0
+  },
+  "provenance": {
+    "note": "标定产物必须写明来源 trace 集合、模型版本与采集日期。"
+  }
+}

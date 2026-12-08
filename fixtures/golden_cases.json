@@ -1,0 +1,903 @@
+{
+  "schema_version": "2.0",
+  "defaults_ref": "defaults.json",
+  "assertion_policy": {
+    "point_cases": "expected 中的数字由指定解释器 /c/ProgramData/miniconda3/python.exe 按 calculation_path 复算；实现测试读本 fixture，不写手抄常数。",
+    "floating_tolerance": {
+      "absolute": 1e-07,
+      "relative": 1e-10
+    },
+    "token_integer_tolerance": 0,
+    "mc_cases": "固定 seed=42、N=10000。分位数允许 ±0.5% 相对误差（跨 Python 版本 RNG 实现差异）；不要求字节级一致。",
+    "rejection_cases": "期望**非零**退出码，不是数值。由 check_golden.py 的 record_reject() 统计，不计入 G01–G16 的 SUMMARY 行；每个 case 都带 control（撤掉坏参数后必须 exit 0），证明拒绝由被钉住的参数触发而不是恒拒。",
+    "unit_policy": "所有 fixture token 字段均为单个 token；秒为 s。"
+  },
+  "cases": [
+    {
+      "id": "G01_DEBUG20_POINT",
+      "purpose": "B1/B2/I7/I8：当前默认参数下的旗舰黄金算例；断言 fixture 而非旧 17.49M。",
+      "input": {
+        "model": "sonnet-2026",
+        "type": "debug",
+        "size": 20,
+        "rounding": "ceil_execution_steps",
+        "cache_time": "physical_discount"
+      },
+      "calculation_path": [
+        "beta_exec=pf*k=0.25*2",
+        "n_nom=s_nom*size=5*20",
+        "n_exec=ceil(n_nom/(1-beta_exec))",
+        "L=floor((W-c0)/d)",
+        "Lp=floor((W-Sc)/d)",
+        "K=ceil(max(0,n_exec-L)/Lp)",
+        "逐段 seg_in 与 T_llm/T_tool 求和",
+        "四分类互斥计费"
+      ],
+      "expected": {
+        "beta_exec": 0.5,
+        "n_nom": 100.0,
+        "n_exec": 200,
+        "L": 36,
+        "Lp": 38,
+        "K": 5,
+        "segments": [
+          {
+            "segment": 0,
+            "start_tokens": 18000,
+            "length_steps": 36,
+            "input_tokens": 3798000
+          },
+          {
+            "segment": 1,
+            "start_tokens": 8000,
+            "length_steps": 38,
+            "input_tokens": 3819000
+          },
+          {
+            "segment": 2,
+            "start_tokens": 8000,
+            "length_steps": 38,
+            "input_tokens": 3819000
+          },
+          {
+            "segment": 3,
+            "start_tokens": 8000,
+            "length_steps": 38,
+            "input_tokens": 3819000
+          },
+          {
+            "segment": 4,
+            "start_tokens": 8000,
+            "length_steps": 38,
+            "input_tokens": 3819000
+          },
+          {
+            "segment": 5,
+            "start_tokens": 8000,
+            "length_steps": 12,
+            "input_tokens": 426000
+          }
+        ],
+        "Ti_normal": 19500000,
+        "Ti_compact": 1000000,
+        "Ti_total": 20500000,
+        "To_total": 263000,
+        "T_fresh": 5387500,
+        "T_cr": 14625000,
+        "T_cw": 487500,
+        "T_llm_s": 4993.341346153846,
+        "T_tool_s": 15000.0,
+        "T_work_s": 19993.341346153844,
+        "T_cp_s": 171.15384615384613,
+        "cost_usd": 26.323125,
+        "n_retained_progress_steps": 60.0,
+        "n_discarded_progress_steps": 40.0,
+        "n_net_progress_steps": 160.0
+      }
+    },
+    {
+      "id": "G02_EXPLORE1_POINT",
+      "purpose": "I9：半步工作率必须变成一次完整调用，且 token 不少于 c0。",
+      "input": {
+        "model": "sonnet-2026",
+        "type": "explore",
+        "size": 1
+      },
+      "calculation_path": [
+        "n_nom=0.5",
+        "beta_exec=0.05",
+        "n_exec=ceil(0.5/0.95)=1",
+        "单段求和",
+        "缓存时间折扣"
+      ],
+      "expected": {
+        "n_nom": 0.5,
+        "beta_exec": 0.05,
+        "n_exec": 1,
+        "Ti_total": 8000,
+        "To_total": 700,
+        "T_llm_s": 11.24423076923077,
+        "T_tool_s": 3.2,
+        "T_work_s": 14.44423076923077,
+        "cost_usd": 0.01845
+      }
+    },
+    {
+      "id": "G03_COMPACTION_BOUNDARIES",
+      "purpose": "I7：恰好在段边界时不产生幻影压缩。",
+      "input": {
+        "type": "debug",
+        "model": "sonnet-2026",
+        "n_exec_values": [
+          74,
+          112
+        ],
+        "L": 36,
+        "Lp": 38
+      },
+      "calculation_path": [
+        "K = ceil(max(0, n_exec - L) / Lp)  # 压缩次数，段数 = K+1",
+        "last_length = n_exec - L - (K-1)*Lp   # 注意是 K-1，不是 K",
+        "last_input_tokens = last_length*Sc + d*last_length*(last_length-1)/2"
+      ],
+      "expected": [
+        {
+          "n_exec": 74,
+          "K": 1,
+          "segments": 2,
+          "last_length": 38,
+          "last_input_tokens": 3819000
+        },
+        {
+          "n_exec": 112,
+          "K": 2,
+          "segments": 3,
+          "last_length": 38,
+          "last_input_tokens": 3819000
+        }
+      ]
+    },
+    {
+      "id": "G04_PARALLEL_DAG_POINT",
+      "purpose": "B5/B6/I2/I3/I4/I5：真有并行分支的示例；总工作量与墙钟分别报告。",
+      "input": {
+        "model": "sonnet-2026",
+        "max_workers": 2,
+        "coordination_steps": 1,
+        "tasks": [
+          {
+            "id": "repo",
+            "type": "explore",
+            "size": 2,
+            "depends_on": []
+          },
+          {
+            "id": "spec",
+            "type": "plan",
+            "size": 2,
+            "depends_on": [
+              "repo"
+            ]
+          },
+          {
+            "id": "auth",
+            "type": "implement",
+            "size": 4,
+            "depends_on": [
+              "spec"
+            ]
+          },
+          {
+            "id": "tests",
+            "type": "test-write",
+            "size": 6,
+            "depends_on": [
+              "spec"
+            ]
+          },
+          {
+            "id": "review",
+            "type": "review",
+            "size": 1,
+            "depends_on": [
+              "auth",
+              "tests"
+            ],
+            "gate_after": "review-1"
+          }
+        ],
+        "gates": [
+          {
+            "id": "review-1",
+            "mode": "async",
+            "count": 1
+          }
+        ],
+        "parallel_token_overhead": {
+          "fork_branches": 2,
+          "ctx_shared": 12000,
+          "messages_per_branch": 2,
+          "d_msg": 1500
+        }
+      },
+      "calculation_path": [
+        "逐节点调用 G01 同一分段函数",
+        "按输入顺序的剩余最长路径优先 list schedule",
+        "重叠节点各加 kc*t_coord=8 s",
+        "T_work=sum(node llm+tool+coord)",
+        "T_agent=max(finish excluding gate)",
+        "T_elapsed=T_agent+T_gate",
+        "critical chain 分解只累计链上节点",
+        "token overhead=(branches-1)*(ctx_shared+messages_per_branch*d_msg)"
+      ],
+      "expected": {
+        "nodes": {
+          "repo": {
+            "n_exec": 2,
+            "Ti": 18000,
+            "To": 1400,
+            "llm_s": 22.56971153846154,
+            "tool_s": 6.4,
+            "coord_s": 0,
+            "start_s": 0,
+            "finish_s": 28.96971153846154
+          },
+          "spec": {
+            "n_exec": 3,
+            "Ti": 39000,
+            "To": 4500,
+            "llm_s": 71.26514423076922,
+            "tool_s": 2.52,
+            "coord_s": 0,
+            "start_s": 28.96971153846154,
+            "finish_s": 102.75485576923076
+          },
+          "auth": {
+            "n_exec": 12,
+            "Ti": 399000,
+            "To": 13200,
+            "llm_s": 221.08629807692307,
+            "tool_s": 129.6,
+            "coord_s": 8,
+            "start_s": 102.75485576923076,
+            "finish_s": 461.44115384615384
+          },
+          "tests": {
+            "n_exec": 6,
+            "Ti": 117000,
+            "To": 5400,
+            "llm_s": 88.73004807692308,
+            "tool_s": 48.6,
+            "coord_s": 8,
+            "start_s": 102.75485576923076,
+            "finish_s": 248.08490384615385
+          },
+          "review": {
+            "n_exec": 3,
+            "Ti": 54000,
+            "To": 2400,
+            "llm_s": 39.56682692307692,
+            "tool_s": 13.5,
+            "coord_s": 0,
+            "start_s": 461.44115384615384,
+            "finish_s": 514.5079807692309
+          }
+        },
+        "T_work_s": 659.8380288461539,
+        "T_agent_s": 514.5079807692309,
+        "T_gate_s": 14400,
+        "T_elapsed_s": 14914.50798076923,
+        "T_human_s": 1200,
+        "critical_chain": [
+          "repo",
+          "spec",
+          "auth",
+          "review"
+        ],
+        "critical_breakdown": {
+          "llm_s": 354.4879807692308,
+          "tool_s": 152.02,
+          "coord_s": 8.0,
+          "queue_s": 0.0,
+          "gate_s": 14400.0
+        },
+        "classification": "gate-bound",
+        "r_struct": 0.966542750929368,
+        "serial_comparison": {
+          "T_agent_s": 643.8380288461539,
+          "Ti_total": 627000,
+          "To_total": 26900,
+          "coord_s": 0,
+          "parallel_token_overhead": 15000
+        },
+        "parallel_comparison": {
+          "Ti_total": 642000,
+          "To_total": 26900
+        },
+        "wall_gain": 0.20087357733233055,
+        "token_cost": 0.023923444976076555
+      }
+    },
+    {
+      "id": "G05_FANIN_BREAKDOWN",
+      "purpose": "B6/S7：总工作量和关键路径不是同一分母。",
+      "input": {
+        "abstract_node_durations_s": {
+          "root": 100,
+          "leaf1": 100,
+          "leaf2": 100,
+          "leaf3": 100,
+          "leaf4": 100,
+          "leaf5": 100,
+          "join": 200
+        },
+        "edges": [
+          [
+            "root",
+            "leaf1"
+          ],
+          [
+            "root",
+            "leaf2"
+          ],
+          [
+            "root",
+            "leaf3"
+          ],
+          [
+            "root",
+            "leaf4"
+          ],
+          [
+            "root",
+            "leaf5"
+          ],
+          [
+            "leaf1",
+            "join"
+          ],
+          [
+            "leaf2",
+            "join"
+          ],
+          [
+            "leaf3",
+            "join"
+          ],
+          [
+            "leaf4",
+            "join"
+          ],
+          [
+            "leaf5",
+            "join"
+          ]
+        ],
+        "gate_after_join_s": 100
+      },
+      "calculation_path": [
+        "total_work=sum(all durations)",
+        "critical_path=root+max(leaves)+join",
+        "wall=critical_path+gate",
+        "breakdown 用 critical_path，不用 total_work"
+      ],
+      "expected": {
+        "total_work_s": 800,
+        "critical_path_s": 400,
+        "T_agent_s": 400,
+        "T_gate_s": 100,
+        "T_elapsed_s": 500,
+        "old_invalid_sum_ratio": 1.6,
+        "critical_breakdown": {
+          "node_s": 400,
+          "gate_s": 100
+        },
+        "share_sum": 1.0
+      }
+    },
+    {
+      "id": "G06_PERT_MEAN",
+      "purpose": "I1：M 是众数；alpha/beta 直接用众数位置，不再把加权均值塞进众数公式。",
+      "input": {
+        "lambda": 4,
+        "triples": [
+          [
+            0.8,
+            1.0,
+            2.0
+          ],
+          [
+            0.5,
+            1.0,
+            3.0
+          ],
+          [
+            0.0,
+            0.2,
+            1.0
+          ],
+          [
+            0.0,
+            0.5,
+            1.0
+          ]
+        ]
+      },
+      "calculation_path": [
+        "m=(O+4M+P)/6",
+        "alpha=1+lambda*(M-O)/(P-O)",
+        "beta=1+lambda*(P-M)/(P-O)",
+        "mean=O+(P-O)*alpha/(alpha+beta)"
+      ],
+      "expected": [
+        {
+          "O": 0.8,
+          "M_mode": 1.0,
+          "P": 2.0,
+          "mean": 1.1333333333333333,
+          "alpha": 1.6666666666666665,
+          "beta": 4.333333333333334
+        },
+        {
+          "O": 0.5,
+          "M_mode": 1.0,
+          "P": 3.0,
+          "mean": 1.25,
+          "alpha": 1.8,
+          "beta": 4.2
+        },
+        {
+          "O": 0.0,
+          "M_mode": 0.2,
+          "P": 1.0,
+          "mean": 0.3,
+          "alpha": 1.8,
+          "beta": 4.2
+        },
+        {
+          "O": 0.0,
+          "M_mode": 0.5,
+          "P": 1.0,
+          "mean": 0.5,
+          "alpha": 3.0,
+          "beta": 3.0
+        }
+      ]
+    },
+    {
+      "id": "G07_LEGACY_F1",
+      "purpose": "P1/S2：给草稿批评补可审计 fixture；不是当前模型预期。",
+      "input": {
+        "legacy_type": "debug",
+        "size": 20,
+        "steps_per_unit": 4.0,
+        "pf": 0.45,
+        "k": 3,
+        "r": 0.6,
+        "base_k": 18,
+        "delta_k": 5,
+        "W_k": 200,
+        "n_compact": 4
+      },
+      "calculation_path": [
+        "beta_legacy=pf*k*(1-r)",
+        "n_eff=n_nom/(1-beta_legacy)",
+        "Ti=(n_eff*base_k+delta_k*n_eff*(n_eff+1)/2)*1000",
+        "Ti+=n_compact*W_k*1000"
+      ],
+      "expected": {
+        "beta_legacy": 0.54,
+        "n_nom": 80.0,
+        "n_eff": 173.91304347826087,
+        "Ti_total": 79979584.12098299,
+        "current_G01_Ti_total": 20500000,
+        "ratio_legacy_to_current": 3.9014431278528288
+      }
+    },
+    {
+      "id": "G08_LEGACY_F2",
+      "purpose": "P11/S2：重试重复计数历史例子的输入与断言。",
+      "input": {
+        "llm_s": 300.3,
+        "tool_s": 956.7,
+        "rework_s": 295.0,
+        "total_s": 1257.0
+      },
+      "calculation_path": [
+        "invalid_sum=llm+tool+rework",
+        "invalid_ratio=invalid_sum/total"
+      ],
+      "expected": {
+        "invalid_sum_s": 1552.0,
+        "invalid_ratio": 1.2346857597454257
+      }
+    },
+    {
+      "id": "G09_LEGACY_F9",
+      "purpose": "S2：草稿 explore/1 的可复现批判 fixture； quarter-step 机制成立，精确值以本 fixture 为准。",
+      "input": {
+        "steps_per_unit": 0.25,
+        "pf": 0.05,
+        "k": 1,
+        "r": 0.7,
+        "ttft_s": 0.9,
+        "c0_k": 8,
+        "d_k": 2,
+        "o": 600,
+        "Rp": 8000,
+        "Ro": 65,
+        "tl": 3,
+        "th": 1.6
+      },
+      "calculation_path": [
+        "n_eff=0.25/(1-.05*1*(1-.7))",
+        "t_llm=.9+(8+2*n_eff/2)/8000+600/65",
+        "seconds=n_eff*(t_llm+3*1.6)"
+      ],
+      "expected": {
+        "n_eff": 0.25380710659898476,
+        "seconds": 3.7897971971212066
+      }
+    },
+    {
+      "id": "G10_DEBUG20_MC",
+      "purpose": "I3/B3/B4：输出 token 与三时钟分位数；先采样后取分位。本 fixture 由 .verify/check_mc.py（参考实现）生成，随机流规范见 PLAN §3.7.4。",
+      "input": {
+        "model": "sonnet-2026",
+        "type": "debug",
+        "size": 20,
+        "seed": 42,
+        "N": 10000,
+        "sigma_node": 0.15,
+        "sigma_sys": 0.7,
+        "sigma_idio": 0.15
+      },
+      "calculation_path": [
+        "rng=random.Random(42)；每 iteration 顺序消费随机流（PLAN §3.7.4）",
+        "z_v=rng.gauss；s_nom 的 PERT 位置 O'=.8M*exp(.15z_v), P'=1.2M*exp(.15z_v), M'=clip(M,O',P')；rng.betavariate(alpha,beta)",
+        "d 同 z_v 再做一个 PERT 抽样",
+        "pf: z_pf 初值 z_v；logit(pf*)=logit(pf)+.15z_pf；若 pf*>0.8/k 则 z_pf=rng.gauss 重试",
+        "tl=rng.lognormvariate(ln tl, sqrt(2 ln th))；只用于 tool_p95 诊断，不进入 duration",
+        "n_exec=ceil(s_nom*·size/(1-pf*·k))；token/时间用 d*、median tl",
+        "无闸门；z_sys=rng.gauss, z_idio=rng.gauss；factor=exp(.7z_sys+.15z_idio/sqrt(n_exec))",
+        "T_agent/T_elapsed/Ti/To 乘 factor；T_work 不乘（原始工作量）",
+        "线性插值经验分位 P50/P80/P95：pos=(N-1)q"
+      ],
+      "expected_seconds_or_tokens": {
+        "T_agent": {
+          "P50": 20275.047027902117,
+          "P80": 38000.17059122857,
+          "P95": 67853.05618339055
+        },
+        "T_gate": {
+          "P50": 0,
+          "P80": 0,
+          "P95": 0
+        },
+        "T_elapsed": {
+          "P50": 20275.047027902117,
+          "P80": 38000.17059122857,
+          "P95": 67853.05618339055
+        },
+        "T_human": {
+          "P50": 0,
+          "P80": 0,
+          "P95": 0
+        },
+        "T_work": {
+          "P50": 19997.784360216345,
+          "P80": 23520.39803173077,
+          "P95": 28098.520465084122
+        },
+        "Ti_total": {
+          "P50": 20881092.69306352,
+          "P80": 39111072.85952901,
+          "P95": 70153508.6370083
+        },
+        "To_total": {
+          "P50": 266602.5627130384,
+          "P80": 499652.11394738045,
+          "P95": 891486.5004572752
+        }
+      },
+      "expected_tool_p95_s": 76474.87449822603,
+      "expected_pf_rejection_rate": 0.0
+    },
+    {
+      "id": "G11_PARALLEL_DAG_MC",
+      "purpose": "I3/B5/B6：真实依赖、worker 约束、闸门与 token 的联合采样。本 fixture 由 .verify/check_mc.py（参考实现）生成，随机流规范见 PLAN §3.7.4。",
+      "input": {
+        "case_ref": "G04_PARALLEL_DAG_POINT",
+        "seed": 42,
+        "N": 10000,
+        "sigma_node": 0.15,
+        "sigma_sys": 0.7,
+        "sigma_idio": 0.15,
+        "token_overhead": 15000
+      },
+      "calculation_path": [
+        "节点采样顺序=G04 tasks 输入顺序（repo,spec,auth,tests,review）；每节点随机流同 G10",
+        "用采样 duration 跑无协调 list schedule；执行区间重叠的节点各加 kc*t_coord=8 s；再带 coord 重跑",
+        "T_agent=max(finish)；T_work=Σ(dur+coord)（不乘 factor）",
+        "关键链 queue=Σ max(0,start−max(finish(deps)))（本 DAG 恒为 0）",
+        "全部节点后：gate=rng.lognormvariate(ln 14400,.75)*count；再 z_sys、z_idio",
+        "factor=exp(.7z_sys+.15z_idio/sqrt(Σn_exec))；T_agent/T_elapsed/Ti/To/T_queue 乘 factor；T_gate/T_work 不乘",
+        "每样本 Ti=ΣTi_node+15000 再乘 factor；To=ΣTo_node 再乘 factor",
+        "T_human 固定=20 min*60=1200 s"
+      ],
+      "expected_seconds_or_tokens": {
+        "T_agent": {
+          "P50": 492.76921808751445,
+          "P80": 891.1847116843373,
+          "P95": 1583.0054541941684
+        },
+        "T_gate": {
+          "P50": 14402.885580294966,
+          "P80": 27217.982159269603,
+          "P95": 50004.03317490143
+        },
+        "T_elapsed": {
+          "P50": 15002.28026586246,
+          "P80": 27962.36875522337,
+          "P95": 50604.27849890807
+        },
+        "T_work": {
+          "P50": 640.5947280048077,
+          "P80": 689.824253798077,
+          "P95": 745.5812639663461
+        },
+        "T_queue": {
+          "P50": 0.0,
+          "P80": 0.0,
+          "P95": 0.0
+        },
+        "T_human": {
+          "P50": 1200,
+          "P80": 1200,
+          "P95": 1200
+        },
+        "Ti_total": {
+          "P50": 621142.1494039329,
+          "P80": 1138327.4861517686,
+          "P95": 2034395.4055541698
+        },
+        "To_total": {
+          "P50": 25621.33720142269,
+          "P80": 46462.34338490468,
+          "P95": 82207.43742239269
+        }
+      }
+    },
+    {
+      "id": "G12_DAG_COUNTEREXAMPLE",
+      "purpose": "I2：层栅栏不等于 CPM。",
+      "input": {
+        "edges": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "C"
+          ]
+        ],
+        "durations_s": {
+          "A": 1,
+          "B": 1,
+          "C": 1,
+          "Z": 10
+        }
+      },
+      "calculation_path": [
+        "CPM=max path",
+        "层栅栏=sum(max duration per topological level)"
+      ],
+      "expected": {
+        "CPM_s": 10,
+        "level_barrier_s": 12,
+        "must_use": "resource_constrained_list_schedule"
+      }
+    },
+    {
+      "id": "G13_SIZE_TRIANGULAR",
+      "purpose": "S1：size 不确定性进入采样而不是精确常数。",
+      "input": {
+        "size": {
+          "o": 1,
+          "m": 3,
+          "p": 8
+        },
+        "u": 0.5
+      },
+      "calculation_path": [
+        "F(m)=(m-o)/(p-o)",
+        "u<=F(m) 时 size=o+sqrt(u*(p-o)*(m-o))",
+        "否则 size=p-sqrt((1-u)*(p-o)*(p-m))"
+      ],
+      "expected": {
+        "F_m": 0.2857142857142857,
+        "size_at_u_0_5": 3.816699867329622
+      }
+    },
+    {
+      "id": "G15_PERFORMANCE_BUDGET",
+      "purpose": "I10：性能预算以评测员本机实测下界为基线，不沿用 1–3 s。",
+      "input": {
+        "nodes": 100,
+        "samples": 10000,
+        "environment": "miniconda Python 3.13.12, evaluator measurement, pure-stdlib kernel only"
+      },
+      "calculation_path": [
+        "不把下界当端到端时间",
+        "完整实现预算 = 下界 + CPM/闸门/记账/JSON 渲染余量"
+      ],
+      "expected": {
+        "measured_kernel_lower_bound_s": 6.7,
+        "acceptance_upper_bound_s": 15.0,
+        "note": "6.7 是评测环境实测而非当前实现黄金值；15.0 是 S2 性能门槛。"
+      }
+    },
+    {
+      "id": "G16_MC_STANDARD_ERROR",
+      "purpose": "I10：MC 标准误数字来自评测员实测，修正旧 0.7%/1.6%。",
+      "input": {
+        "environment": "evaluator measurement",
+        "sample_sizes": [
+          10000,
+          2000
+        ]
+      },
+      "calculation_path": [
+        "独立重复同一固定 seed 的估计器并报告相对 MC 标准误；正式实现应在 CI 记录同口径值"
+      ],
+      "expected": {
+        "N_10000_relative_se": 0.0149,
+        "N_2000_relative_se": 0.0321,
+        "note": "这是评测员测量记录，不要求实现逐位复现；禁止在文档中再写 0.7%/1.6%。"
+      }
+    },
+    {
+      "id": "G14_CACHE_TIME",
+      "purpose": "I6：缓存读时间不是免费，也不是 fresh 全价。",
+      "input": {
+        "tokens": 1000000,
+        "h": 0.75,
+        "cache_read_time_ratio": 0.1,
+        "Rp": 8000
+      },
+      "calculation_path": [
+        "effective_prefill_tokens=(1-h)*tokens+h*ratio*tokens   # miss 部分 + 折价后的 cache read 部分",
+        "seconds=effective_prefill_tokens/Rp                      # 应用缓存折扣后的实际 prefill 秒数",
+        "fresh_only_seconds=tokens/Rp                             # 全部按 miss 处理（上界）",
+        "cache_saving_s=fresh_only_seconds-seconds"
+      ],
+      "expected": {
+        "effective_prefill_tokens": 325000,
+        "cached_discounted_seconds": 40.625,
+        "fresh_only_seconds": 125,
+        "cache_saving_s": 84.375
+      }
+    }
+  ],
+  "rejection_cases": [
+    {
+      "id": "R01_PF_K_BOUNDARY_EXIT4",
+      "purpose": "I9⑤/S5：β_exec=pf·k 恰好等于 0.8 必须拒绝（§3.3.1 发散区下界），退出码 4 且不复用。钉住 type/k/r 使用例可执行。",
+      "input": {
+        "plan": {
+          "schema_version": "2.0",
+          "model": "sonnet-2026",
+          "tasks": [
+            {
+              "id": "dbg",
+              "type": "debug",
+              "size": 3
+            }
+          ]
+        },
+        "param_overrides": {
+          "debug": {
+            "pf": 0.4,
+            "k": 2,
+            "r": 0.6
+          }
+        },
+        "pinned": {
+          "type": "debug",
+          "k": 2,
+          "r": 0.6,
+          "pf": 0.4
+        }
+      },
+      "expected_beta_exec": 0.8,
+      "expect_exit": 4,
+      "expect_reason": "β_exec = pf·k = 0.40·2 = 0.800 ≥ 0.8 → exit 4。输入 schema 本身合法，拒绝来自参数进入发散区，不是字段错误。",
+      "control": {
+        "plan": {
+          "schema_version": "2.0",
+          "model": "sonnet-2026",
+          "tasks": [
+            {
+              "id": "dbg",
+              "type": "debug",
+              "size": 3
+            }
+          ]
+        },
+        "param_overrides": {},
+        "expect_exit": 0,
+        "why": "默认 debug pf=0.25、k=2 → β_exec=0.50 < 0.8，同一 plan 必须通过；证明拒绝由被钉住的 pf/k 触发。"
+      }
+    },
+    {
+      "id": "R02_SIZE_ZERO_EXIT3",
+      "purpose": "§2.2/S5：可数基数 size=0 无意义 → exit 3（不与 4/5 复用）。",
+      "input": {
+        "plan": {
+          "schema_version": "2.0",
+          "model": "sonnet-2026",
+          "tasks": [
+            {
+              "id": "impl",
+              "type": "implement",
+              "size": 0
+            }
+          ]
+        }
+      },
+      "expect_exit": 3,
+      "expect_reason": "size=0 ≤ 0 → exit 3。",
+      "control": {
+        "plan": {
+          "schema_version": "2.0",
+          "model": "sonnet-2026",
+          "tasks": [
+            {
+              "id": "impl",
+              "type": "implement",
+              "size": 1
+            }
+          ]
+        },
+        "expect_exit": 0,
+        "why": "size=1 合法；证明 exit 3 由 size=0 触发。"
+      }
+    },
+    {
+      "id": "R03_UNKNOWN_FIELD_MEDIAN_S_EXIT3",
+      "purpose": "I11：字段白名单必须拦住 agent 自报时长。median_s 是 §9.3 列出的黑名单字段，键存在即 exit 3，即使值是合法整数。",
+      "input": {
+        "plan": {
+          "schema_version": "2.0",
+          "model": "sonnet-2026",
+          "tasks": [
+            {
+              "id": "impl",
+              "type": "implement",
+              "size": 2,
+              "median_s": 3600
+            }
+          ]
+        }
+      },
+      "expect_exit": 3,
+      "expect_reason": "task 出现白名单外字段 median_s → exit 3（时间必须由模型算，不能由 agent 报）。",
+      "control": {
+        "plan": {
+          "schema_version": "2.0",
+          "model": "sonnet-2026",
+          "tasks": [
+            {
+              "id": "impl",
+              "type": "implement",
+              "size": 2
+            }
+          ]
+        },
+        "expect_exit": 0,
+        "why": "删掉 median_s 后同一 task 必须通过；证明 exit 3 由该未知字段触发。"
+      }
+    }
+  ]
+}

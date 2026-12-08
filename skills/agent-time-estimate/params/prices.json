@@ -1,0 +1,71 @@
+{
+  "schema_version": "2.0",
+  "published_from": "tests/fixtures/defaults.json",
+  "note": "价格唯一权威（PLAN §4.6）。SI 单位为 USD / 1e6 tokens；litellm 段是按同一数值换算的 per-token 别名，不是第二个数据源。",
+  "snapshot_date": "2026-12-08",
+  "litellm_compatible": true,
+  "price_profiles": {
+    "sonnet-2026": {
+      "pi": 3.0,
+      "po": 15.0,
+      "pcr": 0.1,
+      "pcw": 1.25,
+      "provenance": {
+        "pi": {
+          "level": "reverse_engineered_prior",
+          "reason": "早期示例的 $3/M 输入价；运行时由 prices.json 覆盖。"
+        },
+        "po": {
+          "level": "reverse_engineered_prior",
+          "reason": "早期示例的 $15/M 输出价；运行时由 prices.json 覆盖。"
+        },
+        "pcr": {
+          "level": "public_document",
+          "reason": "Anthropic cache read 为输入价 0.1 倍；RESEARCH.md 没有该硬约束。"
+        },
+        "pcw": {
+          "level": "public_document",
+          "reason": "Anthropic 5 分钟 TTL cache write 为输入价 1.25 倍。"
+        }
+      }
+    },
+    "gpt-2026": {
+      "pi": 2.0,
+      "po": 8.0,
+      "pcr": 0.1,
+      "pcw": 1.0,
+      "provenance": {
+        "pi": {
+          "level": "engineering_prior",
+          "reason": "$2/M 输入价先验；运行时由 prices.json 覆盖。"
+        },
+        "po": {
+          "level": "engineering_prior",
+          "reason": "$8/M 输出价先验；运行时由 prices.json 覆盖。"
+        },
+        "pcr": {
+          "level": "engineering_prior",
+          "reason": "0.1 倍输入价先验，需按供应商快照核实。"
+        },
+        "pcw": {
+          "level": "engineering_prior",
+          "reason": "无独立 write 计费，设 1.0。"
+        }
+      }
+    }
+  },
+  "litellm": {
+    "sonnet-2026": {
+      "input_cost_per_token": 3e-06,
+      "output_cost_per_token": 1.5e-05,
+      "cache_read_input_token_cost": 3.0000000000000004e-07,
+      "cache_creation_input_token_cost": 3.75e-06
+    },
+    "gpt-2026": {
+      "input_cost_per_token": 2e-06,
+      "output_cost_per_token": 8e-06,
+      "cache_read_input_token_cost": 2.0000000000000002e-07,
+      "cache_creation_input_token_cost": 2e-06
+    }
+  }
+}

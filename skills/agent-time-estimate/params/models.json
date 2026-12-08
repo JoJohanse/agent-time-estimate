@@ -1,0 +1,234 @@
+{
+  "schema_version": "2.0",
+  "published_from": "tests/fixtures/defaults.json",
+  "note": "本文件不保存任何价格（PLAN §4.6）；价格只读 prices.json。",
+  "model_profiles": {
+    "sonnet-2026": {
+      "Rp": 8000,
+      "Ro": 65,
+      "tn": 0.15,
+      "W": 200000,
+      "Sc": 8000,
+      "cs": 600,
+      "h": 0.75,
+      "wr": 0.1,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "anthropic",
+      "max_output_tokens": 64000,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "reverse_engineered_prior",
+          "reason": "由 10000 token / 1.25 s 示例反推；仅作冷启动先验。"
+        },
+        "Ro": {
+          "level": "reverse_engineered_prior",
+          "reason": "由 1100 token / 16.92 s 示例反推；含 reasoning 输出。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "网络、排队与服务固定开销取 0.15 s；数据采集阶段用 TTFT 减 prefill 验证。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "采用 200k 有效窗口作为规划档，不把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "摘要后保留 8k 上下文，与早期输入示例一致。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "一次摘要输出 600 token，约 0.75k；需按实际框架采集。"
+        },
+        "h": {
+          "level": "reverse_engineered_prior",
+          "reason": "由早期成本示例反推 0.75；非实测。"
+        },
+        "wr": {
+          "level": "engineering_prior",
+          "reason": "未命中部分写入比例 0.10；OpenAI 自动缓存档必须设 0。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "缓存读按 fresh prefill 的 0.1 倍耗时，和价格折扣同向。注意方向：比值越小越乐观，所以它是 engineering_prior 而不是 conservative_prior；不是实测延迟，必须用 trace 标定。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "决定 wr/pcw 的解释，不改变计费四分类公式。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "64k 单次输出上限规划档；超限即 exit 8（独立退出码，不复用 exit 4）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "gpt-2026": {
+      "Rp": 10000,
+      "Ro": 80,
+      "tn": 0.2,
+      "W": 400000,
+      "Sc": 12000,
+      "cs": 800,
+      "h": 0.8,
+      "wr": 0.0,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "openai",
+      "max_output_tokens": 100000,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "比 200k 档快 25% 的规划先验；非特定上线模型承诺。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "80 token/s 的规划先验；含 reasoning。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "0.20 s 固定开销先验。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "400k 有效窗口规划档。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "12k 摘要后上下文先验。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "800 token 摘要输出先验。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "0.80 自动缓存命中率先验。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "OpenAI 自动缓存无独立 write 计费，设 0。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "0.1 倍 fresh prefill 的耗时先验（比值越小越乐观，不是保守设定）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "OpenAI 自动缓存语义。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "100k 单次输出上限规划档；超限即 exit 8（独立退出码，不复用 exit 4）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    }
+  },
+  "sampling": {
+    "pert_lambda": 4,
+    "pert_semantics": "M 是众数，不是均值；均值必须由 Beta(alpha,beta) 计算。",
+    "sigma_node": 0.15,
+    "sigma_idio": 0.15,
+    "sigma_sys_cold": 0.7,
+    "sigma_sys_floor": 0.3,
+    "sigma_sys_tau_squared": 0.4,
+    "sigma_sys_kappa": 5.0,
+    "samples": 10000,
+    "seed": 42,
+    "prior_weight": 5.0,
+    "provenance": {
+      "pert_lambda": "engineering_prior：标准 PERT lambda=4；M 明确为众数。",
+      "sigma_node": "engineering_prior：节点内共享乘性扰动 0.15，只作用于 PERT 的位置参数，不破坏有界支撑。",
+      "sigma_idio": "engineering_prior：可分散相对风险 0.15。",
+      "sigma_sys_cold": "conservative_prior：0.70 使 P95/P50 约 3.16；这是**设计目标**（冷启动必须给诚实宽度），不是实测数据的拟合结果。",
+      "sigma_sys_floor": "engineering_prior：即使样本增多，需求/架构风险下限 0.30。",
+      "sigma_sys_tau_squared": "engineering_prior：冷启动额外方差 0.40，使 0.30^2+0.40=0.70^2。",
+      "sigma_sys_kappa": "engineering_prior：5 个等效观测消除一半额外方差。",
+      "samples": "engineering_prior：10000；性能预算以评测实测 6.7 s 内核下界为基准。",
+      "seed": "engineering_prior：42。",
+      "prior_weight": "engineering_prior：层级收缩先验等效样本量 5。"
+    }
+  },
+  "gate_modes": {
+    "sync": {
+      "family": "lognormal",
+      "median_s": 900,
+      "sigma": 0.35,
+      "active_minutes": 15,
+      "provenance": {
+        "distribution": "engineering_prior：同步评审中位等待 15 分钟，对数正态 sigma 0.35。",
+        "active_minutes": "engineering_prior：人工净投入 15 分钟；必须由人工活动记录替换。"
+      }
+    },
+    "async": {
+      "family": "lognormal",
+      "median_s": 14400,
+      "sigma": 0.75,
+      "active_minutes": 20,
+      "provenance": {
+        "distribution": "engineering_prior：异步评审中位等待 4 小时，长尾 sigma 0.75。",
+        "active_minutes": "engineering_prior：净投入 20 分钟；不等于等待时间。"
+      }
+    },
+    "overnight": {
+      "family": "lognormal",
+      "median_s": 50400,
+      "sigma": 0.45,
+      "active_minutes": 30,
+      "provenance": {
+        "distribution": "engineering_prior：跨日闸门中位等待 14 小时，sigma 0.45。",
+        "active_minutes": "engineering_prior：净投入 30 分钟；不等于等待时间。"
+      }
+    }
+  },
+  "parallel": {
+    "ctx_shared": 12000,
+    "d_msg": 1500,
+    "messages_per_branch": 2,
+    "kc": 1.0,
+    "t_coord_s": 8.0,
+    "provenance": {
+      "ctx_shared": "engineering_prior：每个并行分支重复装载的共享仓库/规格上下文 12k；不是子任务 c0。",
+      "d_msg": "engineering_prior：每条协调消息 1500 token；由分支说明、结果回传各一条估算。",
+      "messages_per_branch": "engineering_prior：每分支 2 条消息。",
+      "kc": "engineering_prior：协调步数 1；p=1 时强制为 0。",
+      "t_coord_s": "engineering_prior：每协调步 8 s；替代把整段一次推理当协调成本。"
+    }
+  },
+  "capability_gate": {
+    "safety_factor": 0.5,
+    "agent_human_wallclock_proxy": 3.0,
+    "provenance": {
+      "safety_factor": "conservative_prior：0.5，只影响能力告警。",
+      "agent_human_wallclock_proxy": "engineering_prior：3 只是闸门内部粗代理，不进入任何交付数字、不用于 speedup。"
+    }
+  }
+}

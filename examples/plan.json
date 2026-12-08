@@ -1,0 +1,16 @@
+{
+  "schema_version": "2.0",
+  "model": "sonnet-2026",
+  "tasks": [
+    {"id": "repo",   "type": "explore",    "size": 12, "depends_on": []},
+    {"id": "spec",   "type": "plan",       "size": 2,  "depends_on": ["repo"]},
+    {"id": "auth",   "type": "implement",  "size": 4,  "depends_on": ["spec"], "gate_after": "design-review"},
+    {"id": "tests",  "type": "test-write", "size": 6,  "depends_on": ["spec"]},
+    {"id": "suite",  "type": "test-run",   "size": 3,  "depends_on": ["auth", "tests"]},
+    {"id": "review", "type": "review",     "size": 1,  "depends_on": ["suite"]}
+  ],
+  "gates": [
+    {"id": "design-review", "mode": "async", "count": 1}
+  ],
+  "parallelism": {"max_workers": 2, "coordination_steps": 1}
+}
