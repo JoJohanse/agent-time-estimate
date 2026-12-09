@@ -1,79 +1,83 @@
+**English** | [简体中文](README.zh-CN.md)
+
 # agent-time-estimate
 
-**以 agent 耗时（而非人日）为单位的排期与 token 成本估算器。**
+**A scheduler and token-cost estimator that uses agent hours (not person-days) as its unit.**
 
-给 AI 编程 agent 做任务规划时，大家还在用人日：这个功能 3 人天、那个重构 5 人天。
-但 agent 的时间不是花在「思考速度」上——它被**工具调用延迟、失败重试、上下文膨胀、等待人类审批**吃掉。
-而且 token 消耗对步数近似平方增长（第 N 步的输入包含前 N-1 步的完整历史），人日模型根本无法表达这一项。
+When planning tasks for AI coding agents, people still use person-days: this feature is 3 person-days, that refactor is 5 person-days.
+But an agent's time is not spent on "thinking speed" — it is eaten by **tool-call latency, failed retries, context growth, and waiting for human approval**.
+And token consumption grows approximately quadratically with the number of steps (the input at step N contains the full history of the previous N-1 steps), a term a person-day model simply cannot express.
 
-这个工具把任务分解成可数的基数（几个文件、几个缺陷、几份文档），
-输出**墙钟时间的 P50/P80/P95 区间**、**token 消耗**、**成本**、以及**时间去向分解**。
+This tool decomposes a task into countable units (how many files, how many defects, how many documents),
+and outputs the **P50/P80/P95 interval for wall-clock time**, **token consumption**, **cost**, and a **breakdown of where the time goes**.
 
-状态：**S0–S2 已实现并通过评审**（单节点 + DAG 调度 + 闸门）。
-参数标定（S3）、覆盖率回测（S4）、文档（S5）尚未完成，因此当前所有输出都标 `confidence: LOW`。
+Status: **S0–S2 implemented and reviewed** (single node + DAG scheduling + gates).
+Parameter calibration (S3), coverage backtesting (S4), and documentation (S5) are not yet complete, so all current output is tagged `confidence: LOW`.
 
 ---
 
-## 为什么不用人日
+## Why not person-days
 
-| 维度 | 人日模型 | agent 实际 |
+| Dimension | Person-day model | Actual agent behavior |
 |---|---|---|
-| 时间构成 | 产出速率恒定 | 工具延迟 + 重试 + 压缩 + 等人 |
-| token | 不存在 | ≈ `n·ctx₀ + Δ·n(n−1)/2`（压缩后转线性） |
-| 并行 | 加人 | 压墙钟，但 token 线性上升 |
-| 失败 | 质量风险 | 重放整个上下文，是**放大器** `1/(1−p·k)` 而非加法 |
-| 人的时间 | 就是工作时间 | 与 agent 墙钟**脱钩**（等 agent 时人去干别的了） |
+| Time composition | Constant output rate | Tool latency + retries + compaction + waiting on humans |
+| Token | Does not exist | ≈ `n·ctx₀ + Δ·n(n−1)/2` (becomes linear after compaction) |
+| Parallelism | Add people | Compresses wall clock, but token rises linearly |
+| Failure | Quality risk | Replays the whole context; it is an **amplifier** `1/(1−p·k)`, not an addition |
+| Human time | Is the working time | **Decoupled** from the agent wall clock (the human goes off to do something else while waiting) |
 
-最后一条有实证：METR 2026 的实验里，开发者被要求报告使用 agent 时的任务耗时，
-结果发现很难报——因为他们一边等 agent 一边去做别的任务了。
+The last point has empirical support: in METR's 2026 experiment, developers were asked to report task duration when using an agent,
+and it turned out to be hard to report — because they went off to do other tasks while waiting for the agent.
 
-## 定位
+## Positioning
 
-同领域已有一篇论文提出过框架：**ACEM**（arXiv:2608.02582），把 agentic 成本拆成
-LLM token / HITL / infrastructure 三分法，并给出重试因子与上下文因子。
-但它自述「系数全部留空待实证」——没有实现、没有分布估计、**没有墙钟时间维度**。
+A paper in the same field has already proposed a framework: **ACEM** (arXiv:2608.02582), which splits agentic cost into
+a three-way breakdown of LLM token / HITL / infrastructure, and gives a retry factor and a context factor.
+But it states that "all coefficients are left blank pending empirical data" — no implementation, no distribution estimates, and **no wall-clock time dimension**.
 
-所以这个项目的定位不是「第一个提出概念」，而是：
+So this project does not position itself as "the first to propose the concept", but rather as:
 
-1. **墙钟时间作为一等输出**，含时间去向分解
-2. **分布区间**（P50/P80/P95）而非点估计，用**区间覆盖率**而非 MAPE 考核
-3. **三态分类**（`llm-bound` / `tool-bound` / `gate-bound`）并据此给不同并行策略
-4. **以 agent 时间为排期原语**，不经过人日中介
+1. **Wall-clock time as a first-class output**, including a breakdown of where the time goes
+2. **Distribution intervals** (P50/P80/P95) instead of point estimates, graded by **interval coverage** rather than MAPE
+3. **Three-state classification** (`llm-bound` / `tool-bound` / `gate-bound`) with a different parallelism strategy for each
+4. **Agent time as the scheduling primitive**, with no person-day intermediary
 
-## 快速开始
+## Quick start
 
-无需安装，只依赖 Python 3 标准库。
+No installation needed; it only depends on the Python 3 standard library.
 
 ```bash
-# 估算一个 6 文件的实现任务 + 3 次测试运行
+# Estimate a 6-file implementation task + 3 test runs
 ./run.sh estimate --task implement:6 --task test-run:3
 
-# 带人工审批闸门（async = 人等约 4 小时，overnight = 隔夜）
+# With human approval gates (async = roughly 4 hours waiting on a human, overnight = overnight)
 ./run.sh estimate --task implement:6 --gate-mode async --gate-count 2
 
-# JSON 输出（给下游消费）
+# JSON output (for downstream consumption)
 ./run.sh estimate --task debug:20 --format json
 
-# 用 plan 文件描述 DAG（相对路径自动解析）
+# Describe the DAG with a plan file (relative paths are resolved automatically)
 ./run.sh estimate --plan examples/plan.json
 
-# 多 worker 并行
+# Multiple parallel workers
 ./run.sh estimate --plan examples/plan.json --max-workers 4
 
-# 自检
+# Self-test
 ./run.sh --selftest
 ```
 
-`size` 支持三点估算：`--task explore:1,3,8`（o,m,p），点估计取众数，MC 按三角分布采样。
+`size` supports three-point estimation: `--task explore:1,3,8` (o,m,p); the point estimate takes the mode, and MC samples from a triangular distribution.
 
-Windows 用 `run.cmd`，参数相同。
+On Windows use `run.cmd`, with the same arguments.
 
-> **不要直接调用裸 `python`。**
-> 在 Windows 上它可能解析到 WindowsApps 存根：返回 rc=49、零字节输出，
-> 而且经管道（`| head`、`| wc`）会伪装成成功。`run.sh` / `run.cmd` 会按候选列表
-> 逐个验证解释器（rc==0 + stdout 非空 + magic token），失败则大声报错。
+> **Do not call bare `python` directly.**
+> On Windows it may resolve to the WindowsApps stub: returns rc=49 with zero-byte output,
+> and through a pipe (`| head`, `| wc`) it masquerades as success. `run.sh` / `run.cmd` validate
+> each interpreter against a candidate list (rc==0 + non-empty stdout + magic token) and fail loudly otherwise.
 
-## 输出长什么样
+## What the output looks like
+
+The console sample below is kept verbatim because it is the program's real output (its labels are in Chinese):
 
 ```
 [2] 总工作量与墙钟（分别报告，不得相加成 100%）
@@ -98,79 +102,79 @@ Windows 用 `run.cmd`，参数相同。
   成本            : 约 $10–$90
 ```
 
-三个时间量是分开的：`agent 墙钟`（机器在跑）、`gate 等待`（人在审批）、
-`calendar elapsed`（日历时间）。强行相加或混用是这类工具最常见的错误。
+The three time quantities are separate: `agent wall clock` (the machine is running), `gate wait` (humans are approving),
+`calendar elapsed` (calendar time). Adding them together or conflating them is the most common mistake in this kind of tool.
 
-## 目录结构
+## Directory layout
 
 ```
-PLAN.md                 工程规格书（v2.2，含 V1–V25 修订记录）
-RESEARCH.md             前期调研：竞品、论文、可复用基础设施
-EVAL-1.md / EVAL-2.md   两轮独立评审报告（含被驳回的错误判断）
+PLAN.md                 Engineering spec (v2.2, including the V1–V25 revision log)
+RESEARCH.md             Prior research: competitors, papers, reusable infrastructure
+EVAL-1.md / EVAL-2.md   Two independent review reports (including rejected judgments)
 
-fixtures/               评审基线：16 个黄金算例 + 3 个拒绝用例 + 默认参数表
-.verify/                参考实现（用于交叉验证产品代码，不参与运行）
+fixtures/               Review baseline: 16 golden cases + 3 rejection cases + default parameter table
+.verify/                Reference implementation (used to cross-check the product code, not used at runtime)
 
 skills/agent-time-estimate/
-├── run.sh / run.cmd    启动器（解释器守卫）
+├── run.sh / run.cmd    Launcher (interpreter guard)
 ├── scripts/
-│   ├── agent_estimate/ 产品代码
-│   │   ├── loader.py   SI 单位、schema 白名单、三层参数合并、校验
-│   │   ├── model.py    步数、分段、token、时间、成本
-│   │   ├── schedule.py Kahn 拓扑、list schedule、关键链、协调判定
-│   │   ├── sampling.py PERT / 三角 / logit-pf / 蒙特卡洛
-│   │   ├── render.py   文本与 JSON 输出、LOW 置信粗化
-│   │   └── cli.py      装配与退出码
-│   ├── publish_params.py  defaults.json → params/*.json（唯一写者）
+│   ├── agent_estimate/ Product code
+│   │   ├── loader.py   SI units, schema whitelist, three-layer parameter merge, validation
+│   │   ├── model.py    Steps, segments, token, time, cost
+│   │   ├── schedule.py Kahn topological order, list schedule, critical chain, coordination decision
+│   │   ├── sampling.py PERT / triangular / logit-pf / Monte Carlo
+│   │   ├── render.py   Text and JSON output, LOW-confidence coarsening
+│   │   └── cli.py      Wiring and exit codes
+│   ├── publish_params.py  defaults.json → params/*.json (the only writer)
 │   └── selftest.py
-├── params/             11 类工作参数、模型档、价格表（由 defaults 发布）
-└── tests/              88 个测试 / 1914 个断言
+├── params/             11 work-type parameter sets, model tiers, price table (published from defaults)
+└── tests/              88 tests / 1914 assertions
 ```
 
-## 模型要点
+## Model essentials
 
-完整推导见 `PLAN.md` §3，这里只列三条最容易搞错的：
+The full derivation is in `PLAN.md` §3; here are just the three easiest things to get wrong:
 
-**1. token 的二次项与压缩后的线性化**
-
-```
-未压缩：  Ti = n·ctx₀ + Δ·n(n−1)/2       ← 对步数二次
-压缩后：  每 L 步重置上下文               ← 退化为线性
-```
-`L` 由 `(W − ctx₀)/Δ` 决定，`W` 是有效上下文窗口。压缩本身也是成本项
-（Slipstream 实测它在关键路径上，异步化能省 39.7% 端到端延迟）。
-
-**2. 重试是放大器，不是加法**
+**1. The quadratic token term, and its linearization after compaction**
 
 ```
-n_exec = n_nominal / (1 − p·k)     p = 每步失败概率，k = 每次失败重做的步数
+Uncompacted:  Ti = n·ctx₀ + Δ·n(n−1)/2       ← quadratic in the number of steps
+Compacted:    context is reset every L steps  ← degrades to linear
 ```
-重试重放的是完整上下文，所以时间和 token 都被放大。`p·k ≥ 1` 时期望发散——
-这不是数值问题，是这个任务本身需要拆分或加人工闸门。
+`L` is determined by `(W − ctx₀)/Δ`, where `W` is the effective context window. Compaction is itself a cost item
+(Slipstream's measurements put it on the critical path; making it asynchronous saves 39.7% of end-to-end latency).
 
-**3. 并行压墙钟但抬 token**
+**2. Retries are an amplifier, not an addition**
+
+```
+n_exec = n_nominal / (1 − p·k)     p = per-step failure probability, k = steps redone per failure
+```
+A retry replays the full context, so both time and token are amplified. When `p·k ≥ 1` the expectation diverges —
+this is not a numerical problem; the task itself needs to be split or given a human gate.
+
+**3. Parallelism compresses wall clock but raises token**
 
 ```
 Ti_parallel = Ti_serial + (branches−1)·ctx_shared + (branches−1)·messages·d_msg
 ```
-`branches` 取 `min(max_workers, 最大反链)`。用最大反链而不是拓扑层宽，是因为
-同时执行的节点两两之间不可能有依赖路径，所以并发集必然是反链（Dilworth）——
-层宽只是反链的**下界**，把它当上界会低估。
+`branches` is `min(max_workers, maximum antichain)`. The maximum antichain is used rather than the topological level width because
+two nodes executing at the same time cannot have a dependency path between them, so the concurrent set must be an antichain (Dilworth) —
+level width is only a **lower bound** on the antichain, and treating it as an upper bound underestimates.
 
-## 它算不准的地方
+## Where it is inaccurate
 
-这工具不是预言机，以下几点是它的诚实边界：
+This tool is not an oracle; the following are its honest limits:
 
-- **冷启动参数是工程先验，不是实测。** 所有 `provenance` 为 `engineering_prior` /
-  `conservative_prior` 的数值都需要用真实 trace 替换（S3 的活）。
-- **区间宽度下限由系统风险主导。** `σ_sys = 0.70` 意味着即使 100 个节点，
-  区间也不会收敛到很窄——因为你可能理解错了需求。这是有意为之，不是 CLT 失效。
-- **探索型任务的 size 在规划期常常不可知。** 方案 `R1` 在这种情况下只给
-  `INCONCLUSIVE` 标签，不假装能算。
-- **它不做运行时优化。** 延迟优化是 Slipstream / B-PASTE / TripleKV 那些系统论文的事，
-  这里只借用它们的实测数据。
+- **Cold-start parameters are engineering priors, not measurements.** Every value whose `provenance` is `engineering_prior` /
+  `conservative_prior` needs to be replaced with real traces (that is the S3 work).
+- **The lower bound on interval width is dominated by system risk.** `σ_sys = 0.70` means that even with 100 nodes
+  the interval will not converge to anything narrow — because you may have misunderstood the requirements. This is deliberate, not a failure of the CLT.
+- **The size of exploratory tasks is often unknown at planning time.** In that case option `R1` only returns
+  the `INCONCLUSIVE` label instead of pretending it can compute.
+- **It does not do runtime optimization.** Latency optimization is the business of systems papers like Slipstream / B-PASTE / TripleKV;
+  this project only borrows their measured data.
 
-## 参考
+## References
 
 - ACEM: A Cost Estimation Model for Agentic Software Engineering — [arXiv:2608.02582](https://arxiv.org/abs/2608.02582)
 - BAGEN: Are LLM Agents Budget-Aware? — [arXiv:2606.00198](https://arxiv.org/abs/2606.00198)
