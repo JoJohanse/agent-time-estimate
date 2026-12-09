@@ -12,6 +12,7 @@ venv/
 params/local.json
 
 # 编辑器 / 系统
+.alma-snapshots
 .idea/
 .vscode/
 *.swp
