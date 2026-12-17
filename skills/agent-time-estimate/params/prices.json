@@ -2,7 +2,7 @@
   "schema_version": "2.0",
   "published_from": "tests/fixtures/defaults.json",
   "note": "价格唯一权威（PLAN §4.6）。SI 单位为 USD / 1e6 tokens；litellm 段是按同一数值换算的 per-token 别名，不是第二个数据源。",
-  "snapshot_date": "2026-12-08",
+  "snapshot_date": "2026-12-17",
   "litellm_compatible": true,
   "price_profiles": {
     "sonnet-2026": {
@@ -52,6 +52,366 @@
           "reason": "无独立 write 计费，设 1.0。"
         }
       }
+    },
+    "sonnet-5-5": {
+      "pi": 2.0,
+      "po": 10.0,
+      "pcr": 0.05,
+      "pcw": 1.25,
+      "provenance": {
+        "pi": {
+          "level": "public_document",
+          "reason": "Anthropic 官方 pricing 页，2026-12-17 核对：$2.00/M 输入，1M 上下文。"
+        },
+        "po": {
+          "level": "public_document",
+          "reason": "Anthropic 官方 pricing 页，2026-12-17 核对：$10.00/M 输出。"
+        },
+        "pcr": {
+          "level": "public_document",
+          "reason": "官方缓存读 $0.10/M ÷ 输入价 $2.00/M = 0.05 倍输入价（schema 的 pcr 是 pi 的倍数，不是绝对价）。"
+        },
+        "pcw": {
+          "level": "public_document",
+          "reason": "官方 5 分钟 TTL 缓存写 $2.50/M ÷ $2.00/M = 1.25 倍输入价；1 小时 TTL 为 $4.00/M（2.00 倍）。"
+        }
+      }
+    },
+    "opus-5-5": {
+      "pi": 4.0,
+      "po": 20.0,
+      "pcr": 0.05,
+      "pcw": 1.25,
+      "provenance": {
+        "pi": {
+          "level": "public_document",
+          "reason": "Anthropic 官方 pricing 页，2026-12-17 核对：$4.00/M 输入，1M 上下文。"
+        },
+        "po": {
+          "level": "public_document",
+          "reason": "Anthropic 官方 pricing 页，2026-12-17 核对：$20.00/M 输出。"
+        },
+        "pcr": {
+          "level": "public_document",
+          "reason": "官方缓存读 $0.20/M ÷ 输入价 $4.00/M = 0.05 倍输入价。"
+        },
+        "pcw": {
+          "level": "public_document",
+          "reason": "官方 5 分钟 TTL 缓存写 $5.00/M ÷ $4.00/M = 1.25 倍输入价；1 小时 TTL 为 $8.00/M；fast mode 2x 未计入。"
+        }
+      }
+    },
+    "haiku-5-5": {
+      "pi": 0.1,
+      "po": 0.5,
+      "pcr": 0.1,
+      "pcw": 1.25,
+      "provenance": {
+        "pi": {
+          "level": "public_document",
+          "reason": "Anthropic 官方 pricing 页，2026-12-17 核对：$0.10/M 输入（分级：≤100K 上下文用此价，>100K 变 $0.50/M；当前 schema 不支持分级，按 ≤100K 档记录）。"
+        },
+        "po": {
+          "level": "public_document",
+          "reason": "官方 $0.50/M 输出（>100K 上下文变 $2.50/M；按 ≤100K 档记录）。"
+        },
+        "pcr": {
+          "level": "public_document",
+          "reason": "官方缓存读 $0.01/M ÷ 输入价 $0.10/M = 0.10 倍输入价。"
+        },
+        "pcw": {
+          "level": "public_document",
+          "reason": "官方 5 分钟 TTL 缓存写 $0.125/M ÷ $0.10/M = 1.25 倍输入价。"
+        }
+      }
+    },
+    "gpt-6.3-astra": {
+      "pi": 8.0,
+      "po": 40.0,
+      "pcr": 0.05,
+      "pcw": 1.0,
+      "provenance": {
+        "pi": {
+          "level": "public_document",
+          "reason": "OpenAI 官方 pricing 页，2026-12-17 核对：$8.00/M 输入（2026-12-11 发布）；主体官方；⚠️ >272K 上下文触发 $16/M，仅 OpenRouter 数据，分级当前 schema 不支持，按基础档记录。"
+        },
+        "po": {
+          "level": "public_document",
+          "reason": "OpenAI 官方 pricing 页，2026-12-17 核对：$40.00/M 输出；主体官方；⚠️ >272K 触发 $60/M（仅 OR 数据）。"
+        },
+        "pcr": {
+          "level": "public_document",
+          "reason": "官方缓存读 $0.40/M ÷ 输入价 $8.00/M = 0.05 倍输入价。"
+        },
+        "pcw": {
+          "level": "engineering_prior",
+          "reason": "OpenAI 自动缓存为隐式缓存，无独立 cache write 计费（与 gpt-2026 同语义，故 wr=0、pcw 设 1.0 表示不打折）；OpenRouter 报该档 cache write $10/M（$8×1.25）与官方缓存机制不符，2026-12-17 裁定不采信，故不取 1.25；如后续官方文档确认存在 write 计费，需同时改 wr 与 pcw。"
+        }
+      }
+    },
+    "gpt-6.1-sol": {
+      "pi": 2.0,
+      "po": 10.0,
+      "pcr": 0.05,
+      "pcw": 1.0,
+      "provenance": {
+        "pi": {
+          "level": "public_document",
+          "reason": "OpenAI 官方 pricing 页，2026-12-17 核对：$2.00/M 输入。"
+        },
+        "po": {
+          "level": "public_document",
+          "reason": "OpenAI 官方 pricing 页，2026-12-17 核对：$10.00/M 输出。"
+        },
+        "pcr": {
+          "level": "public_document",
+          "reason": "官方缓存读 $0.10/M ÷ 输入价 $2.00/M = 0.05 倍输入价。"
+        },
+        "pcw": {
+          "level": "engineering_prior",
+          "reason": "cache write 未确认，按 OpenAI 自动缓存无独立 write 计费设 wr=0，pcw 设 1.0（无 write 溢价，等价于不打折）。"
+        }
+      }
+    },
+    "gemini-4-carbon": {
+      "pi": 4.0,
+      "po": 20.0,
+      "pcr": 0.025,
+      "pcw": 1.0,
+      "provenance": {
+        "pi": {
+          "level": "public_document",
+          "reason": "Google 官方 pricing 页，2026-12-17 核对：$4.00/M 输入（$2/M 促销价已于 2026-11-30 到期，现按 $4/$20）。"
+        },
+        "po": {
+          "level": "public_document",
+          "reason": "Google 官方 pricing 页，2026-12-17 核对：$20.00/M 输出（促销到期后现价）。"
+        },
+        "pcr": {
+          "level": "public_document",
+          "reason": "官方缓存读 $0.10/M ÷ 输入价 $4.00/M = 0.025 倍输入价。"
+        },
+        "pcw": {
+          "level": "public_document",
+          "reason": "Gemini 按缓存存储计费、无独立 write 计费，wr=0，pcw 设 1.0（无 write 溢价，等价于不打折）。"
+        }
+      }
+    },
+    "gemini-4-neon": {
+      "pi": 3.0,
+      "po": 15.0,
+      "pcr": 0.05,
+      "pcw": 1.0,
+      "provenance": {
+        "pi": {
+          "level": "public_document",
+          "reason": "Google 官方 pricing 页，2026-12-17 核对：$3.00/M 输入。"
+        },
+        "po": {
+          "level": "public_document",
+          "reason": "Google 官方 pricing 页，2026-12-17 核对：$15.00/M 输出。"
+        },
+        "pcr": {
+          "level": "public_document",
+          "reason": "官方缓存读 $0.15/M ÷ 输入价 $3.00/M = 0.05 倍输入价（95% off cache read）。"
+        },
+        "pcw": {
+          "level": "public_document",
+          "reason": "Gemini 按缓存存储计费、无独立 write 计费，wr=0，pcw 设 1.0（无 write 溢价，等价于不打折）。"
+        }
+      }
+    },
+    "gemini-4-hydrogen": {
+      "pi": 1.5,
+      "po": 7.5,
+      "pcr": 0.1,
+      "pcw": 1.0,
+      "provenance": {
+        "pi": {
+          "level": "public_document",
+          "reason": "Google 官方 pricing 页，2026-12-17 核对：$1.50/M 输入（全窗口平价，无分级）。"
+        },
+        "po": {
+          "level": "public_document",
+          "reason": "Google 官方 pricing 页，2026-12-17 核对：$7.50/M 输出。"
+        },
+        "pcr": {
+          "level": "public_document",
+          "reason": "官方缓存读 $0.15/M ÷ 输入价 $1.50/M = 0.10 倍输入价。"
+        },
+        "pcw": {
+          "level": "public_document",
+          "reason": "Gemini 按缓存存储计费、无独立 write 计费，wr=0，pcw 设 1.0（无 write 溢价，等价于不打折）。"
+        }
+      }
+    },
+    "deepseek-flash": {
+      "pi": 0.3,
+      "po": 1.2,
+      "pcr": 0.02,
+      "pcw": 1.0,
+      "provenance": {
+        "pi": {
+          "level": "public_document",
+          "reason": "DeepSeek 官方 pricing 页，2026-12-17 核对：$0.30/M 输入（峰时价；谷时半价 $0.15/M；峰谷计价当前 schema 不支持，取峰价保守）。"
+        },
+        "po": {
+          "level": "public_document",
+          "reason": "DeepSeek 官方 pricing 页，2026-12-17 核对：$1.20/M 输出（峰时；谷时 $0.60/M）。"
+        },
+        "pcr": {
+          "level": "public_document",
+          "reason": "官方缓存读 $0.006/M ÷ 输入价 $0.30/M = 0.02 倍输入价。"
+        },
+        "pcw": {
+          "level": "public_document",
+          "reason": "DeepSeek 无 cache write 计费，wr=0，pcw 设 1.0（无 write 溢价，等价于不打折）。"
+        }
+      }
+    },
+    "deepseek-v4-pro": {
+      "pi": 1.32,
+      "po": 3.96,
+      "pcr": 0.033333,
+      "pcw": 1.0,
+      "provenance": {
+        "pi": {
+          "level": "public_document",
+          "reason": "DeepSeek 官方 pricing 页，2026-12-17 核对：$1.32/M 输入（峰时价；谷时 $0.66/M；取峰价保守）。"
+        },
+        "po": {
+          "level": "public_document",
+          "reason": "DeepSeek 官方 pricing 页，2026-12-17 核对：$3.96/M 输出（峰时；谷时 $1.98/M）。"
+        },
+        "pcr": {
+          "level": "public_document",
+          "reason": "官方缓存读 $0.044/M ÷ 输入价 $1.32/M = 0.033333 倍输入价。"
+        },
+        "pcw": {
+          "level": "public_document",
+          "reason": "DeepSeek 无 cache write 计费，wr=0，pcw 设 1.0（无 write 溢价，等价于不打折）。"
+        }
+      }
+    },
+    "grok-4.7": {
+      "pi": 2.0,
+      "po": 6.0,
+      "pcr": 0.25,
+      "pcw": 1.0,
+      "provenance": {
+        "pi": {
+          "level": "engineering_prior",
+          "reason": "⚠️ 仅第三方数据（OpenRouter / pricepertoken）：$2.00/M 输入；xAI 官方站 2026-12-17 无法打开，未获官方确认。"
+        },
+        "po": {
+          "level": "engineering_prior",
+          "reason": "⚠️ 仅第三方数据（OpenRouter / pricepertoken）：$6.00/M 输出；未获官方确认。"
+        },
+        "pcr": {
+          "level": "engineering_prior",
+          "reason": "⚠️ 仅第三方数据：缓存读 $0.50/M ÷ 输入价 $2.00/M = 0.25 倍输入价；未获官方确认。"
+        },
+        "pcw": {
+          "level": "engineering_prior",
+          "reason": "缓存计费未获官方确认，cache_model=none → wr=0，pcw 设 1.0（无 write 溢价，等价于不打折）。"
+        }
+      }
+    },
+    "qwen4-max": {
+      "pi": 1.490602,
+      "po": 4.471805,
+      "pcr": 0.1,
+      "pcw": 0.178,
+      "provenance": {
+        "pi": {
+          "level": "public_document",
+          "reason": "阿里云百炼官方价 ¥10.00/M 输入 ÷ 汇率 6.7087 = $1.490602/M；汇率取中国人民银行 2026-12-17 人民币兑美元中间价（https://www.chinanews.com.cn/cj/2026/12-17/10750106.shtml），2026-12-17。无分级。"
+        },
+        "po": {
+          "level": "public_document",
+          "reason": "官方 ¥30.00/M 输出 ÷ 汇率 6.7087 = $4.471805/M；汇率同 pi（https://www.chinanews.com.cn/cj/2026/12-17/10750106.shtml），2026-12-17。"
+        },
+        "pcr": {
+          "level": "engineering_prior",
+          "reason": "⚠️ 缓存读 ¥1.00/M 仅 OpenRouter 数据：¥1.00/¥10.00 = 0.10 倍输入价。"
+        },
+        "pcw": {
+          "level": "engineering_prior",
+          "reason": "⚠️ 缓存写 ¥1.78/M 仅 OpenRouter 数据：¥1.78/¥10.00 = 0.178 倍输入价；wr=0.0（是否独立 write 计费存疑，按无独立 write 计费处理），当前不参与计费。"
+        }
+      }
+    },
+    "kimi-k3.1-pro": {
+      "pi": 1.937782,
+      "po": 10.136092,
+      "pcr": 0.1,
+      "pcw": 1.0,
+      "provenance": {
+        "pi": {
+          "level": "public_document",
+          "reason": "月之暗面官方价 ¥13.00/M 输入 ÷ 汇率 6.7087 = $1.937782/M；汇率取中国人民银行 2026-12-17 人民币兑美元中间价（https://www.chinanews.com.cn/cj/2026/12-17/10750106.shtml），2026-12-17。无分级。"
+        },
+        "po": {
+          "level": "public_document",
+          "reason": "官方 ¥68.00/M 输出 ÷ 汇率 6.7087 = $10.136092/M；汇率同 pi（https://www.chinanews.com.cn/cj/2026/12-17/10750106.shtml），2026-12-17。"
+        },
+        "pcr": {
+          "level": "public_document",
+          "reason": "官方缓存读 ¥1.30/M ÷ ¥13.00/M = 0.10 倍输入价。"
+        },
+        "pcw": {
+          "level": "public_document",
+          "reason": "官方 5 分钟 TTL 缓存写 ¥13.00/M ÷ ¥13.00/M = 1.00 倍输入价；1 小时 TTL 为 ¥26.00/M（2.00 倍）。"
+        }
+      }
+    },
+    "glm-5.4": {
+      "pi": 1.192481,
+      "po": 4.173685,
+      "pcr": 0.25,
+      "pcw": 0.0,
+      "provenance": {
+        "pi": {
+          "level": "public_document",
+          "reason": "智谱官方价 ¥8.00/M 输入 ÷ 汇率 6.7087 = $1.192481/M；汇率取中国人民银行 2026-12-17 人民币兑美元中间价（https://www.chinanews.com.cn/cj/2026/12-17/10750106.shtml），2026-12-17。无分级。"
+        },
+        "po": {
+          "level": "public_document",
+          "reason": "官方 ¥28.00/M 输出 ÷ 汇率 6.7087 = $4.173685/M；汇率同 pi（https://www.chinanews.com.cn/cj/2026/12-17/10750106.shtml），2026-12-17。"
+        },
+        "pcr": {
+          "level": "public_document",
+          "reason": "官方缓存读 ¥2.00/M ÷ ¥8.00/M = 0.25 倍输入价。"
+        },
+        "pcw": {
+          "level": "public_document",
+          "reason": "缓存存储限时免费 → wr=0，pcw 设 0.0（无 write 计费）。"
+        }
+      }
+    },
+    "doubao-seed-2.2-turbo": {
+      "pi": 0.447181,
+      "po": 2.235903,
+      "pcr": 0.05,
+      "pcw": 1.0,
+      "provenance": {
+        "pi": {
+          "level": "public_document",
+          "reason": "火山引擎（豆包）官方价 ¥3.00/M 输入 ÷ 汇率 6.7087 = $0.447181/M；汇率取中国人民银行 2026-12-17 人民币兑美元中间价（https://www.chinanews.com.cn/cj/2026/12-17/10750106.shtml），2026-12-17。无分级。"
+        },
+        "po": {
+          "level": "public_document",
+          "reason": "官方 ¥15.00/M 输出 ÷ 汇率 6.7087 = $2.235903/M；汇率同 pi（https://www.chinanews.com.cn/cj/2026/12-17/10750106.shtml），2026-12-17。"
+        },
+        "pcr": {
+          "level": "public_document",
+          "reason": "官方缓存读 ¥0.15/M ÷ ¥3.00/M = 0.05 倍输入价。"
+        },
+        "pcw": {
+          "level": "public_document",
+          "reason": "豆包按缓存存储计费、无独立 write 计费，wr=0，pcw 设 1.0（无 write 溢价，等价于不打折）。"
+        }
+      }
     }
   },
   "litellm": {
@@ -65,7 +425,97 @@
       "input_cost_per_token": 2e-06,
       "output_cost_per_token": 8e-06,
       "cache_read_input_token_cost": 2.0000000000000002e-07,
-      "cache_creation_input_token_cost": 2e-06
+      "cache_creation_input_token_cost": 0.0
+    },
+    "sonnet-5-5": {
+      "input_cost_per_token": 2e-06,
+      "output_cost_per_token": 1e-05,
+      "cache_read_input_token_cost": 1.0000000000000001e-07,
+      "cache_creation_input_token_cost": 2.5e-06
+    },
+    "opus-5-5": {
+      "input_cost_per_token": 4e-06,
+      "output_cost_per_token": 2e-05,
+      "cache_read_input_token_cost": 2.0000000000000002e-07,
+      "cache_creation_input_token_cost": 5e-06
+    },
+    "haiku-5-5": {
+      "input_cost_per_token": 1.0000000000000001e-07,
+      "output_cost_per_token": 5e-07,
+      "cache_read_input_token_cost": 1.0000000000000002e-08,
+      "cache_creation_input_token_cost": 1.25e-07
+    },
+    "gpt-6.3-astra": {
+      "input_cost_per_token": 8e-06,
+      "output_cost_per_token": 4e-05,
+      "cache_read_input_token_cost": 4.0000000000000003e-07,
+      "cache_creation_input_token_cost": 0.0
+    },
+    "gpt-6.1-sol": {
+      "input_cost_per_token": 2e-06,
+      "output_cost_per_token": 1e-05,
+      "cache_read_input_token_cost": 1.0000000000000001e-07,
+      "cache_creation_input_token_cost": 0.0
+    },
+    "gemini-4-carbon": {
+      "input_cost_per_token": 4e-06,
+      "output_cost_per_token": 2e-05,
+      "cache_read_input_token_cost": 1.0000000000000001e-07,
+      "cache_creation_input_token_cost": 0.0
+    },
+    "gemini-4-neon": {
+      "input_cost_per_token": 3e-06,
+      "output_cost_per_token": 1.5e-05,
+      "cache_read_input_token_cost": 1.5000000000000002e-07,
+      "cache_creation_input_token_cost": 0.0
+    },
+    "gemini-4-hydrogen": {
+      "input_cost_per_token": 1.5e-06,
+      "output_cost_per_token": 7.5e-06,
+      "cache_read_input_token_cost": 1.5000000000000002e-07,
+      "cache_creation_input_token_cost": 0.0
+    },
+    "deepseek-flash": {
+      "input_cost_per_token": 3e-07,
+      "output_cost_per_token": 1.2e-06,
+      "cache_read_input_token_cost": 6e-09,
+      "cache_creation_input_token_cost": 0.0
+    },
+    "deepseek-v4-pro": {
+      "input_cost_per_token": 1.32e-06,
+      "output_cost_per_token": 3.96e-06,
+      "cache_read_input_token_cost": 4.399956000000001e-08,
+      "cache_creation_input_token_cost": 0.0
+    },
+    "grok-4.7": {
+      "input_cost_per_token": 2e-06,
+      "output_cost_per_token": 6e-06,
+      "cache_read_input_token_cost": 5e-07,
+      "cache_creation_input_token_cost": 0.0
+    },
+    "qwen4-max": {
+      "input_cost_per_token": 1.490602e-06,
+      "output_cost_per_token": 4.471805e-06,
+      "cache_read_input_token_cost": 1.490602e-07,
+      "cache_creation_input_token_cost": 0.0
+    },
+    "kimi-k3.1-pro": {
+      "input_cost_per_token": 1.937782e-06,
+      "output_cost_per_token": 1.0136092e-05,
+      "cache_read_input_token_cost": 1.9377820000000001e-07,
+      "cache_creation_input_token_cost": 1.937782e-06
+    },
+    "glm-5.4": {
+      "input_cost_per_token": 1.192481e-06,
+      "output_cost_per_token": 4.173685e-06,
+      "cache_read_input_token_cost": 2.9812025e-07,
+      "cache_creation_input_token_cost": 0.0
+    },
+    "doubao-seed-2.2-turbo": {
+      "input_cost_per_token": 4.47181e-07,
+      "output_cost_per_token": 2.235903e-06,
+      "cache_read_input_token_cost": 2.235905e-08,
+      "cache_creation_input_token_cost": 0.0
     }
   }
 }

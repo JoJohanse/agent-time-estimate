@@ -51,6 +51,10 @@ bash "$SK/run.sh" params
 
 `work_types.json` 11 类工作类型的单位与三点先验（`o/m/p`）；`models.json` 模型画像（缓存命中、重试率），**不含价格**；`prices.json` 价格唯一权威（USD / 1e6 tokens）；`local.example.json` 是 L2 标定模板，`calibrate` 生成的 `params/local.json` 不入库。
 
+`--model` 默认是 `sonnet-2026`（回归基准档）；要 2026-12 最新价格请显式加 `--model sonnet-5-5`（或 `opus-5-5` / `haiku-5-5` / `gpt-6.3-astra` / `gpt-6.1-sol` / `gemini-4-carbon` / `gemini-4-neon` / `gemini-4-hydrogen` / `deepseek-flash` / `deepseek-v4-pro` / `grok-4.7` / `qwen4-max` / `kimi-k3.1-pro` / `glm-5.4` / `doubao-seed-2.2-turbo`）。价格快照 `snapshot_date`：2026-12-17。
+
+⚠️ `haiku-5-5` / `gpt-6.3-astra` 有长上下文分级计价（分别 >100K、>272K token 涨价），本工具只按基础档计算。`--task haiku-5-5` 且 size≥20 时成本可能低估约 4 倍，astra size≥40 时低估约 1.5 倍。要保守预算请用 `sonnet-5-5`。
+
 ## 11 类工作类型与 size 单位
 
 | type | size 单位 | 含义 |

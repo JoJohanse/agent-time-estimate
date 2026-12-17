@@ -150,6 +150,1116 @@
           "reason": "区域网络档标识，用于 tn 标定分组。"
         }
       }
+    },
+    "sonnet-5-5": {
+      "Rp": 8000,
+      "Ro": 65,
+      "tn": 0.15,
+      "W": 200000,
+      "Sc": 8000,
+      "cs": 600,
+      "h": 0.75,
+      "wr": 0.1,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "anthropic",
+      "max_output_tokens": 128000,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "沿用 sonnet-2026 档先验（8000 token/s），无 sonnet-5-5 实测速度数据；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "沿用 sonnet-2026 档先验（65 token/s，含 reasoning 输出），无 sonnet-5-5 实测速度数据；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "沿用 sonnet-2026 档先验 0.15 s；无 sonnet-5-5 实测 TTFT 数据，需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 1M 上下文，规划档保守取 200k（沿用 sonnet-2026），避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：摘要后保留 8k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：一次摘要输出 600 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验 0.75（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "Anthropic 5 分钟 TTL cache write 按未命中输入单独计费；未命中写入比例沿用先验 0.10。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（比值越小越乐观，非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "Anthropic 显式 cache_control 缓存语义（5 分钟 TTL）。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "单次输出上限按 128k 规划；超限即 exit 8（独立退出码，不复用 exit 4）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "opus-5-5": {
+      "Rp": 8000,
+      "Ro": 65,
+      "tn": 0.15,
+      "W": 200000,
+      "Sc": 8000,
+      "cs": 600,
+      "h": 0.75,
+      "wr": 0.1,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "anthropic",
+      "max_output_tokens": 128000,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "沿用 sonnet-2026 档先验（8000 token/s），无 opus-5-5 实测速度数据；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "沿用 sonnet-2026 档先验（65 token/s，含 reasoning 输出），无 opus-5-5 实测速度数据；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "沿用 sonnet-2026 档先验 0.15 s；无 opus-5-5 实测 TTFT 数据，需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 1M 上下文，规划档保守取 200k（沿用 sonnet-2026），避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：摘要后保留 8k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：一次摘要输出 600 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验 0.75（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "Anthropic 5 分钟 TTL cache write 按未命中输入单独计费；未命中写入比例沿用先验 0.10。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（比值越小越乐观，非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "Anthropic 显式 cache_control 缓存语义（5 分钟 TTL）。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "单次输出上限按 128k 规划；超限即 exit 8（独立退出码，不复用 exit 4）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "haiku-5-5": {
+      "Rp": 8000,
+      "Ro": 65,
+      "tn": 0.15,
+      "W": 200000,
+      "Sc": 8000,
+      "cs": 600,
+      "h": 0.75,
+      "wr": 0.1,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "anthropic",
+      "max_output_tokens": 128000,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "沿用 sonnet-2026 档先验（8000 token/s），无 haiku-5-5 实测速度数据；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "沿用 sonnet-2026 档先验（65 token/s，含 reasoning 输出），无 haiku-5-5 实测速度数据；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "沿用 sonnet-2026 档先验 0.15 s；无 haiku-5-5 实测 TTFT 数据，需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 1M 上下文，规划档保守取 200k（沿用 sonnet-2026），避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：摘要后保留 8k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：一次摘要输出 600 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验 0.75（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "Anthropic 5 分钟 TTL cache write 按未命中输入单独计费；未命中写入比例沿用先验 0.10。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（比值越小越乐观，非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "Anthropic 显式 cache_control 缓存语义（5 分钟 TTL）。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "单次输出上限按 128k 规划；超限即 exit 8（独立退出码，不复用 exit 4）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "gpt-6.3-astra": {
+      "Rp": 10000,
+      "Ro": 80,
+      "tn": 0.2,
+      "W": 400000,
+      "Sc": 12000,
+      "cs": 800,
+      "h": 0.8,
+      "wr": 0.0,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "openai",
+      "max_output_tokens": 128000,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "沿用 gpt-2026 档先验（10000 token/s），无 gpt-6.3-astra 实测速度数据；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "沿用 gpt-2026 档先验（80 token/s，含 reasoning），无 gpt-6.3-astra 实测速度数据；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "沿用 gpt-2026 档先验 0.20 s；无 gpt-6.3-astra 实测 TTFT 数据，需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 1.05M 上下文，规划档保守取 400k（沿用 gpt-2026），避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 OpenAI 档先验：摘要后保留 12k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 OpenAI 档先验：一次摘要输出 800 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 OpenAI 自动缓存档先验 0.80（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "OpenAI 自动缓存无独立 write 计费，设 0。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "OpenAI 自动缓存语义。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "单次输出上限按 128k 规划；超限即 exit 8（独立退出码，不复用 exit 4）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "gpt-6.1-sol": {
+      "Rp": 10000,
+      "Ro": 80,
+      "tn": 0.2,
+      "W": 400000,
+      "Sc": 12000,
+      "cs": 800,
+      "h": 0.8,
+      "wr": 0.0,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "openai",
+      "max_output_tokens": 128000,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "沿用 gpt-2026 档先验（10000 token/s），无 gpt-6.1-sol 实测速度数据；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "沿用 gpt-2026 档先验（80 token/s，含 reasoning），无 gpt-6.1-sol 实测速度数据；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "沿用 gpt-2026 档先验 0.20 s；无 gpt-6.1-sol 实测 TTFT 数据，需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 1.05M 上下文，规划档保守取 400k（沿用 gpt-2026），避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 OpenAI 档先验：摘要后保留 12k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 OpenAI 档先验：一次摘要输出 800 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 OpenAI 自动缓存档先验 0.80（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "OpenAI 自动缓存无独立 write 计费，设 0。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "OpenAI 自动缓存语义。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "单次输出上限按 128k 规划；超限即 exit 8（独立退出码，不复用 exit 4）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "gemini-4-carbon": {
+      "Rp": 8000,
+      "Ro": 65,
+      "tn": 0.15,
+      "W": 200000,
+      "Sc": 8000,
+      "cs": 600,
+      "h": 0.75,
+      "wr": 0.0,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "gemini",
+      "max_output_tokens": 943718,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "无 gemini-4-carbon 实测数据，取较慢档先验（sonnet-2026 的 8000 token/s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "无 gemini-4-carbon 实测数据，取较慢档先验（sonnet-2026 的 65 token/s，含 reasoning）以避免低估；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "无 gemini-4-carbon 实测数据，取较慢档先验（sonnet-2026 的 0.15 s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 1M 上下文，规划档保守取 200k，避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：摘要后保留 8k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：一次摘要输出 600 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验 0.75（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "Gemini 按缓存存储时长计费、无独立 write 计费，设 0。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "Gemini 按缓存存储计费，非显式 write 计费。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "公开的单次输出上限 943718；超限即 exit 8（独立退出码）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "gemini-4-neon": {
+      "Rp": 8000,
+      "Ro": 65,
+      "tn": 0.15,
+      "W": 200000,
+      "Sc": 8000,
+      "cs": 600,
+      "h": 0.75,
+      "wr": 0.0,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "gemini",
+      "max_output_tokens": 943718,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "无 gemini-4-neon 实测数据，取较慢档先验（sonnet-2026 的 8000 token/s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "无 gemini-4-neon 实测数据，取较慢档先验（sonnet-2026 的 65 token/s，含 reasoning）以避免低估；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "无 gemini-4-neon 实测数据，取较慢档先验（sonnet-2026 的 0.15 s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 1M 上下文，规划档保守取 200k，避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：摘要后保留 8k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：一次摘要输出 600 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验 0.75（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "Gemini 按缓存存储时长计费、无独立 write 计费，设 0。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "Gemini 按缓存存储计费，非显式 write 计费。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "公开的单次输出上限 943718；超限即 exit 8（独立退出码）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "gemini-4-hydrogen": {
+      "Rp": 8000,
+      "Ro": 65,
+      "tn": 0.15,
+      "W": 200000,
+      "Sc": 8000,
+      "cs": 600,
+      "h": 0.75,
+      "wr": 0.0,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "gemini",
+      "max_output_tokens": 1000000,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "无 gemini-4-hydrogen 实测数据，取较慢档先验（sonnet-2026 的 8000 token/s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "无 gemini-4-hydrogen 实测数据，取较慢档先验（sonnet-2026 的 65 token/s，含 reasoning）以避免低估；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "无 gemini-4-hydrogen 实测数据，取较慢档先验（sonnet-2026 的 0.15 s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 1M 上下文，规划档保守取 200k，避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：摘要后保留 8k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：一次摘要输出 600 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验 0.75（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "Gemini 按缓存存储时长计费、无独立 write 计费，设 0。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "Gemini 按缓存存储计费，非显式 write 计费。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "公开的单次输出上限 1000000；超限即 exit 8（独立退出码）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "deepseek-flash": {
+      "Rp": 8000,
+      "Ro": 65,
+      "tn": 0.15,
+      "W": 200000,
+      "Sc": 8000,
+      "cs": 600,
+      "h": 0.75,
+      "wr": 0.0,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "deepseek",
+      "max_output_tokens": 384000,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "无 deepseek-flash 实测数据，取较慢档先验（sonnet-2026 的 8000 token/s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "无 deepseek-flash 实测数据，取较慢档先验（sonnet-2026 的 65 token/s，含 reasoning）以避免低估；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "无 deepseek-flash 实测数据，取较慢档先验（sonnet-2026 的 0.15 s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 1M 上下文，规划档保守取 200k，避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：摘要后保留 8k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：一次摘要输出 600 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验 0.75（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "DeepSeek 无 cache write 计费，设 0。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "DeepSeek 自动缓存语义（无独立 write 计费）。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "公开的单次输出上限 384000；超限即 exit 8（独立退出码）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "deepseek-v4-pro": {
+      "Rp": 8000,
+      "Ro": 65,
+      "tn": 0.15,
+      "W": 200000,
+      "Sc": 8000,
+      "cs": 600,
+      "h": 0.75,
+      "wr": 0.0,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "deepseek",
+      "max_output_tokens": 384000,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "无 deepseek-v4-pro 实测数据，取较慢档先验（sonnet-2026 的 8000 token/s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "无 deepseek-v4-pro 实测数据，取较慢档先验（sonnet-2026 的 65 token/s，含 reasoning）以避免低估；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "无 deepseek-v4-pro 实测数据，取较慢档先验（sonnet-2026 的 0.15 s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 1M 上下文，规划档保守取 200k，避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：摘要后保留 8k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：一次摘要输出 600 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验 0.75（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "DeepSeek 无 cache write 计费，设 0。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "DeepSeek 自动缓存语义（无独立 write 计费）。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "公开的单次输出上限 384000；超限即 exit 8（独立退出码）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "grok-4.7": {
+      "Rp": 8000,
+      "Ro": 65,
+      "tn": 0.15,
+      "W": 200000,
+      "Sc": 8000,
+      "cs": 600,
+      "h": 0.75,
+      "wr": 0.0,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "none",
+      "max_output_tokens": 450000,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "无 grok-4.7 实测数据，取较慢档先验（sonnet-2026 的 8000 token/s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "无 grok-4.7 实测数据，取较慢档先验（sonnet-2026 的 65 token/s，含 reasoning）以避免低估；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "无 grok-4.7 实测数据，取较慢档先验（sonnet-2026 的 0.15 s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 500K 上下文，规划档保守取 200k，避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：摘要后保留 8k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：一次摘要输出 600 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验 0.75（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "缓存计费无官方确认；cache_model=none，按无缓存计费设 wr=0.0。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "engineering_prior",
+          "reason": "⚠️ 仅第三方数据（OpenRouter / pricepertoken），xAI 官方站 2026-12-17 无法打开；缓存语义未获官方确认，按无缓存计费（none）保守处理。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "公开的单次输出上限 450000；超限即 exit 8（独立退出码）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "qwen4-max": {
+      "Rp": 8000,
+      "Ro": 65,
+      "tn": 0.15,
+      "W": 200000,
+      "Sc": 8000,
+      "cs": 600,
+      "h": 0.75,
+      "wr": 0.0,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "openai",
+      "max_output_tokens": 131072,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "无 qwen4-max 实测数据，取较慢档先验（sonnet-2026 的 8000 token/s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "无 qwen4-max 实测数据，取较慢档先验（sonnet-2026 的 65 token/s，含 reasoning）以避免低估；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "无 qwen4-max 实测数据，取较慢档先验（sonnet-2026 的 0.15 s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 1M 上下文，规划档保守取 200k，避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：摘要后保留 8k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：一次摘要输出 600 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验 0.75（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "Qwen 是否独立 write 计费存疑，按无独立 write 计费设 0.0。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "Qwen 自动缓存语义，按 openai 自动缓存类处理。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "公开的单次输出上限 131072；超限即 exit 8（独立退出码）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "kimi-k3.1-pro": {
+      "Rp": 8000,
+      "Ro": 65,
+      "tn": 0.15,
+      "W": 200000,
+      "Sc": 8000,
+      "cs": 600,
+      "h": 0.75,
+      "wr": 0.1,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "anthropic",
+      "max_output_tokens": 1048576,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "无 kimi-k3.1-pro 实测数据，取较慢档先验（sonnet-2026 的 8000 token/s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "无 kimi-k3.1-pro 实测数据，取较慢档先验（sonnet-2026 的 65 token/s，含 reasoning）以避免低估；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "无 kimi-k3.1-pro 实测数据，取较慢档先验（sonnet-2026 的 0.15 s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 1,048,576 上下文，规划档保守取 200k，避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：摘要后保留 8k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：一次摘要输出 600 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验 0.75（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "Kimi 有独立 cache write 计费（5 分钟 TTL，¥13/M），未命中写入比例沿用先验 0.10。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "Kimi 显式缓存语义：5 分钟 TTL 独立 write 计费（同 Anthropic 类）。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "公开的单次输出上限 1048576；超限即 exit 8（独立退出码）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "glm-5.4": {
+      "Rp": 8000,
+      "Ro": 65,
+      "tn": 0.15,
+      "W": 200000,
+      "Sc": 8000,
+      "cs": 600,
+      "h": 0.75,
+      "wr": 0.0,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "openai",
+      "max_output_tokens": 128000,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "无 glm-5.4 实测数据，取较慢档先验（sonnet-2026 的 8000 token/s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "无 glm-5.4 实测数据，取较慢档先验（sonnet-2026 的 65 token/s，含 reasoning）以避免低估；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "无 glm-5.4 实测数据，取较慢档先验（sonnet-2026 的 0.15 s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 1M 上下文，规划档保守取 200k，避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：摘要后保留 8k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：一次摘要输出 600 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验 0.75（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "GLM 缓存存储限时免费，无独立 write 计费，设 0.0。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "GLM 自动缓存语义（缓存存储限时免费，无独立 write 计费）。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "公开的单次输出上限 128000；超限即 exit 8（独立退出码）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
+    },
+    "doubao-seed-2.2-turbo": {
+      "Rp": 8000,
+      "Ro": 65,
+      "tn": 0.15,
+      "W": 200000,
+      "Sc": 8000,
+      "cs": 600,
+      "h": 0.75,
+      "wr": 0.0,
+      "cache_read_time_ratio": 0.1,
+      "cache_model": "gemini",
+      "max_output_tokens": 131072,
+      "compaction_trigger_ratio": 1.0,
+      "service_tier": "standard",
+      "network_tier": "regional",
+      "provenance": {
+        "Rp": {
+          "level": "engineering_prior",
+          "reason": "无 doubao-seed-2.2-turbo 实测数据，取较慢档先验（sonnet-2026 的 8000 token/s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "Ro": {
+          "level": "engineering_prior",
+          "reason": "无 doubao-seed-2.2-turbo 实测数据，取较慢档先验（sonnet-2026 的 65 token/s，含 reasoning）以避免低估；需 S3 trace 标定替换。"
+        },
+        "tn": {
+          "level": "engineering_prior",
+          "reason": "无 doubao-seed-2.2-turbo 实测数据，取较慢档先验（sonnet-2026 的 0.15 s）以避免低估；需 S3 trace 标定替换。"
+        },
+        "W": {
+          "level": "engineering_prior",
+          "reason": "标称 1,024,000 上下文，规划档保守取 200k，避免把标称窗口当作可用窗口。"
+        },
+        "Sc": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：摘要后保留 8k。"
+        },
+        "cs": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验：一次摘要输出 600 token。"
+        },
+        "h": {
+          "level": "engineering_prior",
+          "reason": "沿用 Anthropic 档先验 0.75（非实测）。"
+        },
+        "wr": {
+          "level": "public_document",
+          "reason": "豆包按缓存存储计费、无独立 write 计费，设 0.0。"
+        },
+        "cache_read_time_ratio": {
+          "level": "engineering_prior",
+          "reason": "沿用同厂商先验 0.10：缓存读按 fresh prefill 的 0.1 倍耗时（非实测延迟）。"
+        },
+        "cache_model": {
+          "level": "public_document",
+          "reason": "豆包按缓存存储计费语义（同 Gemini 类）。"
+        },
+        "max_output_tokens": {
+          "level": "engineering_prior",
+          "reason": "⚠️ 厂商未公布 max_output；按同厂商保守取 131072 并标注（未知）。"
+        },
+        "compaction_trigger_ratio": {
+          "level": "engineering_prior",
+          "reason": "W 已是有效窗口，故触发比例 1.0；框架差异由标定替换。"
+        },
+        "service_tier": {
+          "level": "engineering_prior",
+          "reason": "标准服务档标识，用于 trace 分组。"
+        },
+        "network_tier": {
+          "level": "engineering_prior",
+          "reason": "区域网络档标识，用于 tn 标定分组。"
+        }
+      }
     }
   },
   "sampling": {

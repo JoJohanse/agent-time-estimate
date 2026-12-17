@@ -7,7 +7,7 @@
 
 发布产物：
   params/work_types.json  11 类参数（含 tl/th —— 工具延迟的唯一来源）+ 单位与 provenance 级别
-  params/models.json      两档模型 + 采样/闸门/并行/能力闸参数（不含任何价格）
+  params/models.json      模型档 + 采样/闸门/并行/能力闸参数（不含任何价格）
   params/prices.json      价格唯一权威（price_profiles，附 LiteLLM 兼容别名）
   params/local.example.json  L2 标定产物的空模板（coverage/S3 写入）
 
@@ -59,17 +59,20 @@ def build(defaults: dict) -> dict:
         "published_from": "tests/fixtures/defaults.json",
         "note": "价格唯一权威（PLAN §4.6）。SI 单位为 USD / 1e6 tokens；"
                 "litellm 段是按同一数值换算的 per-token 别名，不是第二个数据源。",
-        "snapshot_date": "2026-12-08",
+        "snapshot_date": defaults.get("snapshot_date", "unknown"),
         "litellm_compatible": True,
         "price_profiles": defaults["price_profiles"],
         "litellm": {},
     }
     for name, prof in defaults["price_profiles"].items():
+        # wr=0 表示该厂商无独立 cache write 计费，LiteLLM 口径下 cache_creation 置 0，
+        # 否则下游会误以为有这笔费用（产品侧 T_cw = wr × (cacheable − T_cr)，wr=0 时 pcw 不参与计费）。
+        price_wr = defaults["model_profiles"][name]["wr"]
         prices["litellm"][name] = {
             "input_cost_per_token": prof["pi"] / 1e6,
             "output_cost_per_token": prof["po"] / 1e6,
             "cache_read_input_token_cost": prof["pi"] * prof["pcr"] / 1e6,
-            "cache_creation_input_token_cost": prof["pi"] * prof["pcw"] / 1e6,
+            "cache_creation_input_token_cost": prof["pi"] * prof["pcw"] * (1.0 if price_wr > 0 else 0.0) / 1e6,
         }
 
     # L2 模板：直接可用（可被 --params 载入），每类的 s_eff 先填 s_nom 作占位，
