@@ -182,4 +182,4 @@ Ti_parallel = Ti_serial + (branches−1)·ctx_shared + (branches−1)·messages�
 
 ## License
 
-MIT
+MITNC-1.0 (MIT + NO CLAUDE) — see [LICENSE](LICENSE).
